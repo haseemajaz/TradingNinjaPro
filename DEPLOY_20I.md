@@ -6,13 +6,14 @@ A standard HTTPS website hosting package capable of serving HTML, JavaScript and
 
 ## Build for your domain
 
-1. Use Node.js 20+ and run `npm ci` then `npm run build`.
+1. Use Node.js 22 (see `.nvmrc`) and run `npm ci` then `npm run build`.
 2. Back up the existing website and its `.htaccess` before replacing anything.
-3. In the chosen 20i package, open File Manager (or use SFTP).
-4. Upload the **contents** of `dist/` to the domain's configured document root (usually `public_html`). Do not upload a containing `dist` folder.
-5. Extract files if using the compiled ZIP. Ensure `index.html`, `assets/`, `brand.svg`, and `manifest.json` are together in the document root.
-6. Enable SSL/HTTPS, redirect HTTP using the hosting control panel, and clear the CDN/site cache.
-7. Open the real domain in a private browser and run the launch checks below.
+3. Security headers: the build ships `htaccess.txt` containing only header rules (no rewrites). Rename it to `.htaccess` in the document root — or, if the site already has an `.htaccess`, **merge** the `<IfModule mod_headers.c>` block into it instead of overwriting. The CSP starts in Report-Only mode — follow the promotion checklist in `docs/security-headers.md` before enforcing it.
+4. In the chosen 20i package, open File Manager (or use SFTP).
+5. Upload the **contents** of `dist/` to the domain's configured document root (usually `public_html`). Do not upload a containing `dist` folder.
+6. Extract files if using the compiled ZIP. Ensure `index.html`, `assets/`, `brand.svg`, and `manifest.json` are together in the document root.
+7. Enable SSL/HTTPS, redirect HTTP using the hosting control panel, and clear the CDN/site cache.
+8. Open the real domain in a private browser and run the launch checks below.
 
 For a subdirectory such as `/terminal/`, build with `BASE_PATH=/terminal/ npm run build` and upload there. This app does not require SPA rewrite rules because navigation is client state, not nested URL routes. Preserve any existing WordPress rules; use a separate subdomain/package if unsure.
 

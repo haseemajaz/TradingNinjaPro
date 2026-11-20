@@ -52,6 +52,18 @@ function handleChunkLoadError(event: ErrorEvent | PromiseRejectionEvent) {
 window.addEventListener("error", handleChunkLoadError);
 window.addEventListener("unhandledrejection", handleChunkLoadError);
 
+// ── Service worker (v37) ──────────────────────────────────────────
+// Production only: the dev server must always serve fresh modules. The
+// worker itself is network-first for navigations (see public/sw.js), so
+// registering it can never pin a tab to a stale deploy.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("./sw.js").catch(() => {
+      // Offline support is an enhancement; the app runs normally without it.
+    });
+  });
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Root />

@@ -60,6 +60,8 @@ describe("market-data-only adapters", () => {
 });
 
 describe("terminal composition", () => {
+  // Generous timeout: this test cold-imports the whole panel tree, which is
+  // several times slower under coverage instrumentation (v37).
   it("refuses to render a panel outside TerminalProvider, with a usable message", async () => {
     const { render } = await import("@testing-library/react");
     const { OrderTicket } = await import("@/terminal/panels");
@@ -69,7 +71,7 @@ describe("terminal composition", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<OrderTicket />)).toThrow(/TerminalProvider/);
     spy.mockRestore();
-  });
+  }, 20_000);
 
   it("shares one symbol across independently mounted panels", async () => {
     const { render, screen, waitFor } = await import("@testing-library/react");

@@ -1,0 +1,24 @@
+# TradingNinjaPro security headers (Apache / 20i).
+#
+# DELIVERY: this file ships as htaccess.txt because the build does not copy
+# dotfiles into dist/. On the server, rename it to .htaccess in the document
+# root — or, if the site already has an .htaccess (panel HTTPS redirects,
+# WordPress rules, …), MERGE the <IfModule> block below into it instead of
+# overwriting the file. These rules only set response headers; they contain
+# no rewrite rules and do not change routing.
+# Hosts that read _headers (Netlify, Cloudflare Pages) use that file instead.
+# See docs/security-headers.md for rationale and the promotion checklist.
+#
+# The Content-Security-Policy starts as Report-Only: violations appear in
+# the browser console but nothing is blocked. After a clean observation
+# period on the real domain, rename the header to Content-Security-Policy.
+
+<IfModule mod_headers.c>
+  Header set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://s3.tradingview.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.binance.com https://data-api.binance.vision wss://stream.binance.com wss://data-stream.binance.vision; frame-src https://www.tradingview.com https://s3.tradingview.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; media-src 'self'; frame-ancestors 'none'"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header set X-Frame-Options "DENY"
+  # Enable the line below once HTTPS is confirmed on every page of the domain:
+  # Header set Strict-Transport-Security "max-age=31536000"
+</IfModule>
