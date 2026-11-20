@@ -1,0 +1,25 @@
+{
+  "name": "TradingNinjaPro",
+  "short_name": "NinjaPro",
+  "description": "Multi-market charts and crypto paper trading.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "categories": [
+    "finance",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "brand.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [],
+  "scope": "./"
+}

@@ -1,0 +1,68 @@
+/*
+ * TradingNinjaPro design tokens — v35 single source of truth.
+ *
+ * Before v35 the hosted shell (.tnp, app.css) and the terminal (.opencharts,
+ * global.css) each defined their own palette: blue shell accent vs. teal
+ * terminal accent, different muted greys, different font stacks (and the
+ * terminal's fonts were never actually loaded). This file is the one place
+ * both surfaces draw from:
+ *
+ *   - The shell consumes these variables directly (app.css --n-* are aliases).
+ *   - The terminal keeps literal copies in global.css because the library
+ *     stylesheet is built from global.css alone and must stay self-contained
+ *     for integrators; `v35-regression.test.ts` fails if the shared values
+ *     (accent, buy, sell, muted contrast steps) drift apart.
+ *   - Chart colours in code come from `src/lib/palette.ts`, whose hex values
+ *     are the same colours as the HSL triplets below.
+ *
+ * Theming: the app toggles `.light` on <html> and `data-theme` on .tnp from
+ * the same state, so tokens key off :root (dark) / :root.light like the
+ * terminal does. This file is exempt from .opencharts scoping (see
+ * postcss.config.js) — it styles the hosted page, not the embeddable library.
+ */
+
+:root {
+  /* Type — loaded for real in main.tsx via @fontsource (v35). */
+  --tnp-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tnp-font-mono: "JetBrains Mono", "Fira Code", "SF Mono", monospace;
+
+  /* Brand accent — the terminal teal, now also the shell accent. */
+  --tnp-accent: #18dcb5;
+  --tnp-accent-strong: #18dcb5;
+  --tnp-on-accent: #06231c;
+
+  /* Market semantics — identical to PALETTE / global.css --buy/--sell. */
+  --tnp-buy: #0ecb81;
+  --tnp-sell: #f6465d;
+  --tnp-warning: #f5b50a;
+
+  /* Shell surfaces (dark). */
+  --tnp-bg: #0c1119;
+  --tnp-panel: #121a25;
+  --tnp-soft: #1c2838;
+  --tnp-text: #eef3fa;
+  --tnp-muted: #b8c7da;
+  --tnp-line: #334357;
+  --tnp-green: var(--tnp-buy);
+
+  --tnp-radius: 8px;
+}
+
+:root.light {
+  --tnp-accent: #0b7a64;
+  --tnp-accent-strong: #0b7a64;
+  --tnp-on-accent: #ffffff;
+
+  --tnp-buy: #0da668;
+  --tnp-sell: #ed354b;
+  --tnp-warning: #b97d06;
+
+  /* Shell surfaces (light). */
+  --tnp-bg: #f7f8fa;
+  --tnp-panel: #ffffff;
+  --tnp-soft: #eef1f5;
+  --tnp-text: #17212e;
+  --tnp-muted: #43536a;
+  --tnp-line: #d4dce5;
+  --tnp-green: var(--tnp-buy);
+}

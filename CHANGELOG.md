@@ -1,0 +1,293 @@
+# TradingNinjaPro v0.2.0
+
+## Unreleased — v36 candidate (20 November 2026 UTC)
+
+- Added the versioned paper-execution cost model designed in `TradingNinjaPro-v36-Execution-Cost-Design.md`, with the defaults the user approved on 2026-11-20: **10 bps commission and 5 bps adverse slippage per fill, 100× leverage for every asset class, funding reserved but not charged**. Market/limit/stop entry fills and market/take-profit exits slip adversely; stop-loss exits still fill at the triggering tick. Commission is charged to the balance per fill, recorded per closed record (entry share + exit) and per exit fill, and realised P&L is now net of both commissions. Margin uses the model's per-class leverage (100 everywhere, so margins are unchanged).
+- Migration is explicit, never silent: v1 snapshots stamp the v1 model (midpoint, zero commission), open positions are never re-priced, and v2 applies only after the new "Upgrade to v2 costs" action on the dashboard. New accounts and account resets start on v2. Snapshots are now format v2 carrying `executionModel`; v1 snapshots and backups still parse and restore.
+- The three tools now agree: the order ticket's execution note, the Performance view (new Total commission stat, net realised P&L headline) and the risk calculator (fee/slippage/leverage pre-filled from the account model) all describe the same model. Backtest defaults were already 10/5 bps.
+- Added `src/__tests__/v36-regression.test.ts` (11 tests). Also fixed a latent v35 verification gap: the v35 regression test's `node:` imports failed `npm run typecheck` on a clean install (no @types/node); minimal test-only Node declarations now live in `src/types/node-test-shims.d.ts` and typecheck passes with the tests included. This candidate is not deployed.
+
+
+## Unreleased — v35 candidate (19 November 2026 UTC)
+
+- Split every top-level view into its own chunk: dashboard, planner, risk calculator, embedded market charts and the native terminal (moved to `NinjaNativeTerminal.tsx`) now load on first use via `React.lazy`; the terminal stays mounted after its first visit so chart state survives view switches. The dashboard's backtest suite and performance review are lazy chunks below the fold. Vendor code is split into `vendor-charts`, `vendor-query` and `vendor-ui` chunks. First-load payload fell from 1,203.5 KB raw / 341.6 KB gzip to 614.2 KB / 180.0 KB, and the bundle budget was tightened from 1,250/380 KB to 750/220 KB to lock the gain in.
+- Unified the design system: new `src/styles/tokens.css` is the single token source. The hosted shell's colours are now aliases of the shared tokens (terminal teal accent replaces the shell's separate blue; buy/sell match the terminal), chart colours in code come from `src/lib/palette.ts`, and Inter / JetBrains Mono are actually loaded (self-hosted via Fontsource) instead of only being named. Terminal muted-text contrast was raised in both themes (dark 48% → 63% lightness, light 47% → 38%). No layout or behaviour changes.
+- Added `src/__tests__/v35-regression.test.ts` (7 tests) guarding the palette/token consistency and the lazy-loading structure. This candidate is not deployed.
+
+
+## Unreleased — v34 candidate (18 November 2026 UTC)
+
+- Reject immediately marketable paper limits whose protection is crossed at the actual midpoint, before creating an order.
+- Block drawing edits until a symbol load completes and wait for preceding local writes. Serialize journal mutations and reject invalid stored journal lists.
+- Add mobile position modification, confirmed full/partial closes, per-position freshness messaging, and access to dashboard in-session alerts.
+- Improve editor keyboard handling and field labeling; add focused regression tests. This is not a full visual or accessibility redesign and is not deployed.
+
+## Unreleased — v33 candidate (18 November 2026 UTC)
+
+- Correct the position editor's symbol-specific midpoint, quote freshness, and immediate protection updates.
+- Expose mobile one-click state and bypass confirmation only for market orders. Add dialog focus, Escape, and tab handling and fix action-key propagation in tables.
+- Serialize drawing mutations by symbol within the current tab, surface storage errors, and avoid overwriting unreadable drawing data.
+- Correct partial-close event P&L and use the observed midpoint for paper target-gap exits, including gapped stop entries. The backtest retains different bar-based gap assumptions.
+- Added unit and mocked-browser regressions; no live-provider or deployment verification is claimed.
+
+## Unreleased — v32 candidate (18 November 2026 UTC)
+
+- Validate pending order prices after tick rounding; reject invalid changes before any order mutation or events.
+- Apply pending-order edits atomically, route stop edits to the correct field, and validate a changed stop against the latest engine market. No-change edits no longer claim an update.
+- In the TradingNinjaPro paper application, value positions at midpoint, label market confirmation prices as indicative midpoints, and allow local cancellation when the feed is disconnected. Generic adapter defaults remain unchanged.
+- Added engine and mocked-feed browser regression tests. Existing corrupted data is not automatically repaired. This candidate is not deployed or verified against a live provider.
+
+## Previous — v30 handoff (17 November 2026)
+
+- Added a responsive EMA/RSI history-length sensitivity disclosure. Snapshot JSON format is now v4 with a new sensitivity field; the comparison is descriptive, not a signal or convergence test.
+- Fixed replay initialization on short histories so future bars remain when available; added numeric, UI, export and boundary regression tests.
+
+## Previous — v29 handoff (16 November 2026)
+
+- Added a bounded local wait for RSI requests, late-result rejection, per-adapter outstanding-request and duplicate-key guards, and cooldown retention across effect restarts.
+- Added waiting/failure visibility and a responsive needs-attention overview. Timeouts do not cancel requests; two never-settling requests still stop monitoring progress.
+
+## Previous — v28 handoff (16 November 2026)
+
+- Added an expandable selected-pair underlying-values view and documented unrounded RSI filtering, binary numeric precision and data limitations.
+- Avoid displaying small nonzero snapshot values as zero; reject missing candle objects explicitly. Indicator formulas and export format remain unchanged.
+
+## Previous — v27 handoff (16 November 2026)
+
+- Added status counts, filtering, responsive alert cards, and confirmation-based re-arm for one-shot price alerts. Re-arm clears the current trigger and may fire on the next qualifying tick.
+- Display stored thresholds and trigger prices without rounding tiny values to zero; preserved triggering semantics and backup schema.
+
+## Previous — v26 handoff (16 November 2026)
+
+- Added optional quantity review against modeled stop-loss budget and entered balance, with explicit financial and floating-point limitations.
+- Grouped risk inputs, added responsive quantity cards and a bottom close action; improved extreme-value display and unsupported-result validation.
+
+## Previous — v25 handoff (16 November 2026)
+
+- Tightened RSI check identity, context and offline handling; validate OHLCV before computing, and show slow-provider and stale-reading status.
+- Added responsive alert-monitoring overview and regression coverage. Slow-request notices do not cancel requests or provide background delivery.
+
+## Previous — v24 handoff (16 November 2026)
+
+- Added per-pair scanner wait deadlines and partial results, pending-request guard, source-context invalidation, and coverage summaries for analyzed, stale and unavailable pairs.
+- Added responsive light/dark coverage presentation and lifecycle regression tests. A timeout does not cancel provider requests; a permanently pending request blocks scans in that adapter's current app session. Existing scan-time export format and indicator calculations are unchanged.
+
+## Previous — v23 handoff (16 November 2026)
+
+- Added a responsive pre-run strategy preview and clear fixed-quantity disclosure.
+- Prevent stale backtest requests and results from surviving relevant plan or source changes; add stop-waiting, keyboard focus restoration and lifecycle/browser tests. Stopping does not abort the provider request.
+
+## Unreleased — v22 handoff (16 November 2026)
+
+- Added an opt-in intrabar exit-order sensitivity replay and responsive comparison; original result export formats remain unchanged.
+- Reject unrepresentable trade levels; updated compatible development dependencies and regression coverage.
+
+## Unreleased — v21 handoff (16 November 2026)
+
+- Added a separate chronological period-comparison report with both simulation results, boundaries, captured OHLCV and model assumptions.
+- Added responsive download controls, privacy disclosures, a local report-consistency checker, and replay, data-minimization and browser tests; original report formats and execution rules are unchanged.
+
+## Unreleased — v20 handoff (16 November 2026)
+
+- Added a descriptive winning-close concentration review and arithmetic removal check, with no change to execution or export schemas.
+- Added responsive backtest section links and no-trade handling, plus unit and browser verification.
+
+## Unreleased — 16 November 2026 handoff
+
+- Added an optional-methodology captured-candle context review to backtest results, with responsive light/dark presentation.
+- Reject malformed runtime backtest sides and rule names; valid fill semantics and existing report formats are unchanged.
+- Added calculation, edge-case and browser checks. See TECHNICAL_REVIEW.md and the handoff verification for limitations and dependency audit findings.
+
+- Added a research dashboard, eight named watchlists and saved multi-chart layouts.
+- Added mode-isolated local practice accounts, stable journal identity, schema-validated JSON backup/restore and Web Locks single-writer protection.
+- Added a manual strategy checklist planner and bounded crypto technical snapshot scanning.
+- Kept forex, gold/silver, equities and dashboard embeds display-only, with provider-dependent data labels.
+- Disabled native chart-session replay controls in live mode to avoid mixing historical chart replay and current practice execution.
+- Added persistence, invalid-import, mode-isolation and workspace-validation tests; documented local-origin migration to 20i.
+
+---
+
+## Upstream changelog
+
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) — while the
+major version is `0`, minor releases may contain breaking changes.
+
+## [Unreleased]
+
+## [0.3.0] — 2026-09-21
+
+OpenCharts is now installable: `npm install @dylanpersonguy/opencharts`. This
+release makes it embeddable without forking — bring your own backend through an
+adapter, put the panels in your own layout, and drop it into a page it will not
+disturb.
+
+### Added
+
+- **Published as a package**: `@dylanpersonguy/opencharts`, with separate
+  entries for the core (`.`), the bundled demo backend (`/demo`), the adapter
+  conformance suite (`/conformance`) and a precompiled stylesheet
+  (`/style.css`). ESM with type declarations; React 18.2+ is the only peer
+  dependency and every other dependency stays external so hosts dedupe them.
+  The name `opencharts` on npm belongs to an unrelated project.
+- **`<OpenChartsProvider>` is the complete runtime.** It opens the stream, loads
+  instruments and accounts, and supplies the query cache, tooltips, market-data
+  bridge, notifications and an error boundary. An adapter that fails to load
+  shows its error with a retry button instead of a blank screen.
+- **`onNotification()`** streams fills, rejections and warnings so a host can
+  route them into its own UI; `showNotifications={false}` turns the built-in
+  ones off.
+
+- **The adapter contract** (`src/adapter/`). Implement `OpenChartsAdapter` —
+  `marketData` required, `trading` and `storage` optional — pass it to
+  `<OpenChartsProvider>`, and the terminal runs against your backend. Nothing
+  in the project needs to be forked or patched to integrate it.
+- **A conformance suite** (`runAdapterConformance`) covering the parts of the
+  contract that fail quietly: bar ordering, second-precision timestamps, the
+  exclusive `toMs` paging window, unsubscribe actually unsubscribing, and
+  rejections arriving as rejected promises. Trading checks are opt-in because
+  they submit orders.
+- **Composable panels.** `<Chart />`, `<OrderTicket />`, `<Positions />`,
+  `<Orders />`, `<Watchlist />` and `<DepthLadder />` can be mounted
+  individually inside `<TerminalProvider>`, so an application can put the chart
+  in its own layout instead of taking the whole terminal. `<Terminal />` is the
+  default arrangement, and `examples/embedded-chart/` shows a custom one.
+- **A live example adapter** for Binance's public API in
+  `examples/binance-adapter/`, composed with the paper engine so live prices
+  can be traded risk-free. Run it with `VITE_ADAPTER=binance npm run dev`.
+
+### Changed
+
+- `services/api.ts` and `services/ws.ts` are now a thin mapping onto the
+  installed adapter rather than being wired directly to the demo backend. The
+  demo is expressed through the same public contract a third party implements.
+- Session replay is built on `marketData.getCandles`, so it works with any
+  adapter instead of requiring one of its own.
+- The 740-line trading page no longer owns the terminal's state. Shared state
+  moved to `<TerminalProvider>`; the page keeps only layout — panel sizes, tab
+  selection, visibility — and its markup is unchanged.
+- Drawings, chart templates and journal entries route through the adapter's
+  optional `storage` driver, defaulting to `localStorage`. Device-local
+  preferences deliberately stay local.
+
+### Fixed
+
+- **Notifications were never displayed.** A toast container was removed in an
+  earlier cleanup, so all 77 notification calls — including every order
+  rejection and its reason — were dropped silently, and a trader clicking Buy
+  on an invalid order saw nothing happen. A new accessible viewport renders
+  them: errors are announced assertively and stay longer, and repeated
+  identical messages collapse into one.
+- **The stylesheet leaked into host pages.** It shipped Tailwind's global
+  reset, element styles for inputs and tables, `html, body { overflow: hidden }`
+  — which froze scrolling on any page that embedded the terminal — and theme
+  variables on `:root` named like shadcn/ui's, which overwrote a shadcn host's
+  theme. Every rule is now scoped under `.opencharts` at build time, and the
+  library build fails if a selector escapes.
+- **The runtime only worked inside this repository.** The query client,
+  tooltips, market-data bridge and boot sequence lived in the demo's
+  `main.tsx`, so `<OpenChartsProvider><Terminal /></OpenChartsProvider>` in any
+  other app crashed or showed frozen prices. They now live in the provider.
+- Trading calls rejected with a synchronous throw in places, which skipped
+  callers' `.catch()` handlers. Everything returns a rejected promise now.
+
+### Removed
+
+- **Bundled analytics.** PostHog was a leftover from the original platform. Its
+  key is baked in at build time, so in a published library it could never
+  activate — it was only dead weight in every host's bundle. OpenCharts now
+  ships no telemetry.
+- Five unused dependencies (`react-router-dom` and four Radix packages), and
+  the build tools that were listed as runtime dependencies.
+
+## [0.2.0] — 2026-09-17
+
+The first tagged release. It follows a full audit of the codebase: the
+typecheck and lint gates were repaired, the paper-trading engine was rebuilt,
+and the features that had been sitting dormant were either finished or removed.
+
+### Added
+
+- **Session replay.** Play back the charted symbol's 1-minute history with
+  play / pause / stop, speeds from 0.5× to 10×, and a scrubber to seek. Bars
+  are revealed progressively and trades closed during the window appear as
+  markers.
+- **Trade journal.** Entries persist to `localStorage`, scoped per account and
+  filterable by symbol. The tab is no longer hidden.
+- **Resting orders.** Limit and stop orders now rest as `PENDING` and trigger
+  when a tick crosses them — limits fill at their price or better, stops fill
+  at the market that triggered them.
+- **Order validation** covering size, price, side, stop placement, protective
+  levels and free margin, with the reason surfaced to the trader.
+- **Test suite**, from 25 tests to 166: the paper engine, indicators, replay,
+  journal, live P&L, storage, ids, the event bus, and the order ticket and
+  positions table at the component level.
+- **ESLint 9** with a flat config including the React Compiler rule set, wired
+  to the existing `lint` script.
+- **First-load payload budget** (`npm run check:size`), enforced in CI.
+- Contributor scaffolding: CI, a live demo deploy, issue and PR templates,
+  `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` and `NOTICE`.
+
+### Changed
+
+- **Candle data loads lazily** per symbol and timeframe. The first-load payload
+  dropped from 4.94 MB to ~700 KB.
+- **The `api` facade is typed exactly** against the demo implementation, so
+  calling a method it does not provide is a compile error rather than a silent
+  `null` at runtime.
+- **The tick replay** starts at the most recent close and reverses at each end
+  of the series, so the opening price matches the chart instead of jumping.
+- **Depth-ladder sizes** are derived deterministically from each price level
+  and no longer reshuffle on every render.
+- **All Web Storage access** goes through a wrapper that degrades instead of
+  throwing in private mode, when site data is blocked, or on quota exhaustion.
+- Pinch-zoom is no longer blocked by the viewport meta tag.
+
+### Fixed
+
+- **A limit order filled at whatever price the user typed** — a `BUY LIMIT` at
+  $1 opened a position at $1.
+- **Partial closes did not release margin**, leaving it reserved for units no
+  longer held.
+- **Take-profit and stop-loss now fill correctly on a gap**: a take-profit is a
+  resting limit and gets its price; a stop-loss becomes a market order and
+  takes the tick.
+- **Indicators crashed the terminal** on a zero, negative, fractional or
+  missing period by indexing off the front of the candle array.
+- **RSI reported 100 on a flat series** instead of a neutral 50, and **VWAP
+  produced `NaN`** for a zero-volume series.
+- **The app threw at module load over plain HTTP**, where `crypto.randomUUID`
+  is undefined, and **white-screened on a corrupt stored user record**.
+- **A throwing event-bus subscriber froze the whole feed**; the same flaw in
+  the toast dispatcher silenced order-rejection messages.
+- **Order failures were swallowed** on the chart context menu and mobile panel,
+  making a rejected order look identical to a fill.
+- **Scroll-back history probing walked backwards forever** past the end of the
+  data.
+- **Live P&L froze at zero** for a freshly filled position until the next poll.
+- The chart's scroll-back pagination passed a time range that the data layer
+  silently ignored.
+- Tick precision for instruments with sub-0.0001 tick sizes.
+- Timezone handling: dates are derived from the local calendar rather than UTC,
+  which had put the replay picker on a day with no data.
+
+### Removed
+
+- **Fabricated market analysis.** A "trade signals" panel rendered
+  STRONG BUY / STRONG SELL recommendations derived from a hash of the symbol
+  name, and a sentiment gauge invented a buy/sell split the same way. Both were
+  unmounted but present in the tree; they are gone, along with four other
+  unmounted panels.
+- **Fake news attribution.** Placeholder headlines were credited to Reuters,
+  Bloomberg, FT, CNBC and Nikkei. They now carry a "Sample" source and the tab
+  is labelled as sample data.
+- **The AI trader**, a stub of a closed-source feature with nothing behind it.
+- 72 unused query hooks, 64 MB of unreferenced marketing images, and three
+  dependencies nothing imported.
+
+[Unreleased]: https://github.com/dylanpersonguy/OpenCharts/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/dylanpersonguy/OpenCharts/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/dylanpersonguy/OpenCharts/releases/tag/v0.2.0

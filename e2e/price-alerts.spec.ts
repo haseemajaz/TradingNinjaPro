@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+
+test('price alert review, filters and re-arm in historical demo', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/?mode=demo');
+  const panel = page.getByRole('region', { name: 'Crypto price alerts' });
+  await panel.getByRole('combobox', { name: 'Condition', exact: true }).selectOption('below');
+  await panel.getByLabel('Midpoint price (USDT)').fill('1e-10');
+  await panel.getByRole('button', { name: 'Add alert', exact: true }).click();
+  await expect(panel.getByText('1e-10 USDT')).toBeVisible();
+  await panel.getByRole('combobox', { name: 'Condition', exact: true }).selectOption('above');
+  await panel.getByLabel('Midpoint price (USDT)').fill('1');
+  await panel.getByRole('button', { name: 'Add alert', exact: true }).click();
+  const list = panel.getByRole('list');
+  await expect(list.getByText('Triggered', { exact: true })).toBeVisible({timeout: 15000});
+  await expect(list.getByText('Armed', { exact: true })).toBeVisible();
+  await panel.getByLabel('Show alerts').selectOption('triggered');
+  await expect(panel.getByText('1 shown')).toBeVisible();
+  page.once('dialog', dialog => dialog.dismiss());
+  await panel.getByRole('button', { name: /Re-arm alert/ }).click();
+  await expect(list.getByText('Triggered', { exact: true })).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await panel.getByRole('button', { name: /Re-arm alert/ }).click();
+  await expect(panel.getByRole('status')).toContainText('previous trigger was cleared');
+  await expect(list.getByText('Triggered', { exact: true })).toBeVisible({timeout: 15000});
+  await panel.getByLabel('Show alerts').selectOption('armed');
+  await panel.getByRole('button', { name: /Delete alert BTC\/USDT at or below/ }).click();
+  await expect(panel.getByText('No alerts match this filter.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+
+test('mobile focus view preserves workspace and restores navigation and tools', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/?mode=demo');
+  const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
+  const main = page.locator('.tnp-main');
+  await page.getByRole('button', { name: 'About and data sources' }).click();
+  await expect(page.getByRole('region', { name: 'About TradingNinjaPro' })).toBeVisible();
+  await page.getByRole('button', { name: 'About and data sources' }).click();
+  const initialHeight = await main.evaluate(el => el.clientHeight);
+  await page.getByRole('button', { name: 'About and data sources' }).click();
+  const focus = page.getByRole('button', { name: 'Focus view' });
+  await expect(focus).toHaveAttribute('aria-expanded', 'true');
+  await focus.focus(); await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Exit focus' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Exit focus' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('region', { name: 'About TradingNinjaPro' })).toHaveCount(0);
+  await expect(nav).toBeHidden(); await expect(page.getByRole('button', { name: 'Risk calculator' })).toBeHidden();
+  expect(await main.evaluate(el => el.clientHeight)).toBeGreaterThan(initialHeight + 100);
+  const scanner = page.locator('.tnp-scanner'); await scanner.getByRole('button', { name: 'Scan 6 pairs' }).click();
+  await expect(scanner.getByText(/Last scan:/)).toBeVisible();
+  await page.getByRole('button', { name: 'Exit focus' }).click();
+  await expect(nav).toBeVisible(); await expect(page.getByRole('button', { name: 'Risk calculator' })).toBeVisible();
+  await expect(scanner.getByText(/Last scan:/)).toBeVisible();
+  await nav.getByRole('button', { name: 'Forex', exact: true }).click();
+  await page.getByRole('button', { name: 'Focus view' }).click();
+  await expect(page.getByText('Analysis, not execution.')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(nav).toBeVisible(); await expect(page.getByRole('button', { name: 'Risk calculator' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
