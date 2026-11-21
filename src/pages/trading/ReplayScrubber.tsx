@@ -79,7 +79,7 @@ export function ReplayScrubber({ accountId }: { accountId: string }) {
         {/* Filled portion */}
         {thumbPct != null && (
           <div
-            className="absolute left-0 top-0 h-full rounded-full bg-orange-500/60"
+            className="absolute left-0 top-0 h-full rounded-full bg-warning/60"
             style={{ width: `${thumbPct}%` }}
           />
         )}
@@ -97,10 +97,10 @@ export function ReplayScrubber({ accountId }: { accountId: string }) {
                 title={ev.type === "violation" ? ev.ruleCode : `${ev.type} ${ev.symbolName ?? ""}`}
                 className={`absolute top-1/2 -translate-y-1/2 w-1 h-1 rounded-full ${
                   ev.type === "violation"
-                    ? "bg-red-500"
+                    ? "bg-sell"
                     : ev.type === "exit"
-                      ? "bg-green-400"
-                      : "bg-blue-400"
+                      ? "bg-buy"
+                      : "bg-accent"
                 }`}
                 style={{ left: `${pct}%` }}
               />
@@ -110,7 +110,7 @@ export function ReplayScrubber({ accountId }: { accountId: string }) {
         {/* Thumb */}
         {thumbPct != null && (
           <div
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-orange-500 border-2 border-background shadow-sm"
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-warning border-2 border-background shadow-sm"
             style={{ left: `${thumbPct}%` }}
           />
         )}

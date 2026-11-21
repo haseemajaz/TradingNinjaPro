@@ -1169,7 +1169,6 @@ export function ChartPanel({
         setShowNewsConfigDialog={setShowNewsConfigDialog}
         newsPopup={newsPopup}
         setNewsPopup={setNewsPopup}
-        isDark={isDark}
         pipDigits={pipDigits}
         containerRef={containerRef}
       />

@@ -468,8 +468,8 @@ export function OrderPanel({
         )}
 
         {isDemo && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded p-2 text-center">
-            <p className="text-amber-400 text-[11px] font-semibold uppercase tracking-wider">
+          <div className="bg-warning/10 border border-warning/30 rounded p-2 text-center">
+            <p className="text-warning text-[11px] font-semibold uppercase tracking-wider">
               Demo Mode
             </p>
             <p className="text-muted-foreground text-[11px] mt-0.5">

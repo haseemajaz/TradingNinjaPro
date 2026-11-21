@@ -28,9 +28,9 @@ const SAMPLE_HEADLINES = [
 ];
 
 const IMPACT_COLORS = {
-  HIGH: "bg-red-500/10 text-red-500",
-  MEDIUM: "bg-yellow-500/10 text-yellow-500",
-  LOW: "bg-green-500/10 text-green-500",
+  HIGH: "bg-sell/10 text-sell",
+  MEDIUM: "bg-warning/10 text-warning",
+  LOW: "bg-success/10 text-success",
 };
 
 export function NewsFeed({ symbol }: { symbol: string }) {

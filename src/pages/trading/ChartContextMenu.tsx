@@ -52,7 +52,7 @@ function MenuItem({
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-xs transition-colors",
-        danger ? "text-red-400 hover:bg-red-500/10" : "text-foreground hover:bg-secondary",
+        danger ? "text-destructive hover:bg-destructive/10" : "text-foreground hover:bg-secondary",
       )}
     >
       <span className="flex h-3.5 w-3.5 items-center justify-center text-muted-foreground">

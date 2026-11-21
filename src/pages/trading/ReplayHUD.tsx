@@ -54,8 +54,8 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
   };
 
   return (
-    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-500/10 border border-orange-500/30 shrink-0">
-      <span className="text-orange-500 text-[11px] font-bold tracking-wider uppercase hidden sm:inline">
+    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-warning/10 border border-warning/30 shrink-0">
+      <span className="text-warning text-[11px] font-bold tracking-wider uppercase hidden sm:inline">
         Replay
       </span>
 
@@ -69,7 +69,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
         />
       ) : (
         replayCursorTimestamp != null && (
-          <span className="text-[11px] font-mono text-orange-400 tabular-nums">
+          <span className="text-[11px] font-mono text-warning tabular-nums">
             {formatReplayTime(replayCursorTimestamp)}
           </span>
         )
@@ -79,7 +79,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
         <button
           onClick={handleStart}
           title="Start Replay"
-          className="p-0.5 rounded hover:bg-orange-500/20 text-orange-500"
+          className="p-0.5 rounded hover:bg-warning/20 text-warning"
         >
           <Play className="h-3.5 w-3.5 fill-current" />
         </button>
@@ -87,7 +87,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
         <button
           onClick={handleResume}
           title="Resume"
-          className="p-0.5 rounded hover:bg-orange-500/20 text-orange-500"
+          className="p-0.5 rounded hover:bg-warning/20 text-warning"
         >
           <Play className="h-3.5 w-3.5 fill-current" />
         </button>
@@ -95,7 +95,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
         <button
           onClick={handlePause}
           title="Pause"
-          className="p-0.5 rounded hover:bg-orange-500/20 text-orange-500"
+          className="p-0.5 rounded hover:bg-warning/20 text-warning"
         >
           <Pause className="h-3.5 w-3.5 fill-current" />
         </button>
@@ -105,7 +105,7 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
         <button
           onClick={handleStop}
           title="Stop Replay"
-          className="p-0.5 rounded hover:bg-red-500/20 text-red-400"
+          className="p-0.5 rounded hover:bg-sell/20 text-sell"
         >
           <Square className="h-3.5 w-3.5 fill-current" />
         </button>
@@ -120,8 +120,8 @@ export function ReplayHUD({ accountId }: { accountId: string }) {
             className={cn(
               "px-1 py-0.5 rounded text-[11px] font-medium transition-all",
               replaySpeed === s
-                ? "bg-orange-500 text-white"
-                : "text-muted-foreground hover:bg-orange-500/20 hover:text-orange-500 disabled:opacity-40 disabled:cursor-default",
+                ? "bg-warning text-white"
+                : "text-muted-foreground hover:bg-warning/20 hover:text-warning disabled:opacity-40 disabled:cursor-default",
             )}
           >
             {s}x

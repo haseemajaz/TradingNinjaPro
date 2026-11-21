@@ -12,7 +12,6 @@ interface NewsOverlayProps {
   setShowNewsConfigDialog: Dispatch<SetStateAction<boolean>>;
   newsPopup: NewsPopupState | null;
   setNewsPopup: Dispatch<SetStateAction<NewsPopupState | null>>;
-  isDark: boolean;
   pipDigits: number;
   containerRef: RefObject<HTMLDivElement | null>;
 }
@@ -24,7 +23,6 @@ export function NewsOverlay({
   setShowNewsConfigDialog,
   newsPopup,
   setNewsPopup,
-  isDark,
   containerRef,
 }: NewsOverlayProps) {
   const configDrag = useDragOffset();
@@ -64,17 +62,17 @@ export function NewsOverlay({
           <div
             className={cn(
               "w-[calc(100vw-2rem)] sm:w-[280px] rounded-lg shadow-2xl border overflow-hidden",
-              isDark ? "bg-[#1e222d] border-[#363a45]" : "bg-white border-gray-200",
+              "bg-card border-border",
             )}
           >
             <div
               className={cn(
                 "h-1",
                 newsPopup.event.impact === "high"
-                  ? "bg-red-500"
+                  ? "bg-sell"
                   : newsPopup.event.impact === "medium"
-                    ? "bg-amber-500"
-                    : "bg-gray-400",
+                    ? "bg-warning"
+                    : "bg-muted-foreground",
               )}
             />
             <div className="p-3">
@@ -82,7 +80,7 @@ export function NewsOverlay({
                 <h4
                   className={cn(
                     "font-bold text-[13px] leading-tight",
-                    isDark ? "text-white" : "text-gray-900",
+                    "text-foreground",
                   )}
                 >
                   {newsPopup.event.event}
@@ -110,7 +108,7 @@ export function NewsOverlay({
                 <div className="flex justify-between text-[11px]">
                   <span className="text-muted-foreground">Actual</span>
                   <span
-                    className={cn("font-bold font-mono", isDark ? "text-white" : "text-gray-900")}
+                    className={cn("font-bold font-mono", "text-foreground")}
                   >
                     {newsPopup.event.actual || "—"}
                   </span>
@@ -131,10 +129,10 @@ export function NewsOverlay({
                   className={cn(
                     "inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold text-[11px]",
                     newsPopup.event.impact === "high"
-                      ? "bg-red-500/15 text-red-500"
+                      ? "bg-sell/15 text-sell"
                       : newsPopup.event.impact === "medium"
-                        ? "bg-amber-500/15 text-amber-500"
-                        : "bg-gray-500/15 text-gray-400",
+                        ? "bg-warning/15 text-warning"
+                        : "bg-muted text-muted-foreground",
                   )}
                 >
                   {newsPopup.event.impact.toUpperCase()}
@@ -158,7 +156,7 @@ export function NewsOverlay({
         className={cn(
           "absolute bottom-2 right-24 z-10 flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all",
           newsConfig.enabled
-            ? "bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25"
+            ? "bg-sell/15 text-sell border border-sell/30 hover:bg-sell/25"
             : "bg-secondary/60 text-muted-foreground border border-border hover:bg-secondary",
         )}
         title="News overlay settings"
@@ -178,7 +176,7 @@ export function NewsOverlay({
           <div
             className={cn(
               "rounded-lg shadow-2xl border overflow-hidden",
-              isDark ? "bg-[#1e222d] border-[#363a45]" : "bg-white border-gray-200",
+              "bg-card border-border",
             )}
           >
             <div
@@ -188,7 +186,7 @@ export function NewsOverlay({
               <span
                 className={cn(
                   "flex items-center gap-1.5 font-bold text-[12px]",
-                  isDark ? "text-white" : "text-gray-900",
+                  "text-foreground",
                 )}
               >
                 <GripVertical className="h-3 w-3 text-muted-foreground/60" />
@@ -209,7 +207,7 @@ export function NewsOverlay({
                   type="checkbox"
                   checked={newsConfig.enabled}
                   onChange={(e) => setNewsConfig((c) => ({ ...c, enabled: e.target.checked }))}
-                  className="h-3.5 w-3.5 rounded accent-red-500 cursor-pointer"
+                  className="h-3.5 w-3.5 rounded accent-sell cursor-pointer"
                 />
               </label>
 
@@ -234,7 +232,7 @@ export function NewsOverlay({
                 <span
                   className={cn(
                     "text-[11px] font-semibold uppercase tracking-wider",
-                    isDark ? "text-muted-foreground" : "text-gray-500",
+                    "text-muted-foreground",
                   )}
                 >
                   Time Filters
@@ -245,7 +243,7 @@ export function NewsOverlay({
                     type="checkbox"
                     checked={newsConfig.showPast}
                     onChange={(e) => setNewsConfig((c) => ({ ...c, showPast: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-red-500 cursor-pointer"
+                    className="h-3.5 w-3.5 rounded accent-sell cursor-pointer"
                   />
                 </label>
                 <label className="flex items-center justify-between cursor-pointer">
@@ -254,7 +252,7 @@ export function NewsOverlay({
                     type="checkbox"
                     checked={newsConfig.showFuture}
                     onChange={(e) => setNewsConfig((c) => ({ ...c, showFuture: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-red-500 cursor-pointer"
+                    className="h-3.5 w-3.5 rounded accent-sell cursor-pointer"
                   />
                 </label>
               </div>
@@ -265,45 +263,45 @@ export function NewsOverlay({
                 <span
                   className={cn(
                     "text-[11px] font-semibold uppercase tracking-wider",
-                    isDark ? "text-muted-foreground" : "text-gray-500",
+                    "text-muted-foreground",
                   )}
                 >
                   Impact Levels
                 </span>
                 <label className="flex items-center justify-between cursor-pointer">
                   <span className="flex items-center gap-1.5 text-[11px]">
-                    <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
+                    <span className="inline-block w-2 h-2 rounded-full bg-sell" />
                     High Impact
                   </span>
                   <input
                     type="checkbox"
                     checked={newsConfig.showHigh}
                     onChange={(e) => setNewsConfig((c) => ({ ...c, showHigh: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-red-500 cursor-pointer"
+                    className="h-3.5 w-3.5 rounded accent-sell cursor-pointer"
                   />
                 </label>
                 <label className="flex items-center justify-between cursor-pointer">
                   <span className="flex items-center gap-1.5 text-[11px]">
-                    <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
+                    <span className="inline-block w-2 h-2 rounded-full bg-warning" />
                     Medium Impact
                   </span>
                   <input
                     type="checkbox"
                     checked={newsConfig.showMedium}
                     onChange={(e) => setNewsConfig((c) => ({ ...c, showMedium: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer"
+                    className="h-3.5 w-3.5 rounded accent-warning cursor-pointer"
                   />
                 </label>
                 <label className="flex items-center justify-between cursor-pointer">
                   <span className="flex items-center gap-1.5 text-[11px]">
-                    <span className="inline-block w-2 h-2 rounded-full bg-gray-400" />
+                    <span className="inline-block w-2 h-2 rounded-full bg-muted-foreground" />
                     Low Impact
                   </span>
                   <input
                     type="checkbox"
                     checked={newsConfig.showLow}
                     onChange={(e) => setNewsConfig((c) => ({ ...c, showLow: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-gray-500 cursor-pointer"
+                    className="h-3.5 w-3.5 rounded accent-accent cursor-pointer"
                   />
                 </label>
               </div>

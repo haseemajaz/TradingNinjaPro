@@ -231,7 +231,7 @@ function TemplateList({
             <button
               onClick={() => onDelete(t)}
               title={`Delete "${t.name}"`}
-              className="px-2 text-red-400/70 hover:text-red-400"
+              className="px-2 text-destructive/70 hover:text-destructive"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
