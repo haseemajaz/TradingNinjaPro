@@ -20,14 +20,7 @@ import {
   type SeriesMarker,
   type Time,
 } from "lightweight-charts";
-import {
-  type MouseEvent as ReactMouseEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { useChartPreferences } from "../../hooks/useChartPreferences.ts";
 import {
   detectCrossings,
@@ -48,8 +41,11 @@ import {
   type Timeframe,
 } from "./constants.ts";
 import { ChartContextMenu } from "./ChartContextMenu.tsx";
-import { ChartSettingsDialog } from "./ChartSettingsDialog.tsx";
-import { DrawingContextMenu } from "./DrawingToolsOverlay.tsx";
+// v40: the settings dialog and the drawing context menu are only needed
+// after a user interaction, so they load as their own chunks instead of
+// inflating the terminal's first paint.
+const ChartSettingsDialog = lazy(() => import("./ChartSettingsDialog.tsx").then((m) => ({ default: m.ChartSettingsDialog })));
+const DrawingContextMenu = lazy(() => import("./DrawingToolsOverlay.tsx").then((m) => ({ default: m.DrawingContextMenu })));
 import { DrawingToolRail } from "./DrawingToolRail.tsx";
 import { DRAWING_STYLES_EVENT, getStyleDefaults } from "./drawingStyles.ts";
 import { NewsOverlay } from "./NewsOverlay.tsx";
@@ -1131,6 +1127,7 @@ export function ChartPanel({
       />
 
       {contextMenu && selectedDrawing && (
+        <Suspense fallback={null}>
         <DrawingContextMenu
           drawing={selectedDrawing}
           x={contextMenu.x}
@@ -1147,6 +1144,7 @@ export function ChartPanel({
           }
           onRemove={() => onRemoveDrawing?.(selectedDrawing.id)}
         />
+        </Suspense>
       )}
 
       {/* Object tree: toggle button + panel listing every drawing on the symbol */}
@@ -1199,8 +1197,10 @@ export function ChartPanel({
         />
       )}
 
-      <ChartSettingsDialog
-        open={showChartSettings}
+      {showChartSettings && (
+        <Suspense fallback={null}>
+        <ChartSettingsDialog
+        open
         onClose={() => setShowChartSettings(false)}
         prefs={chartPrefs}
         isDark={isDark}
@@ -1209,6 +1209,8 @@ export function ChartPanel({
         onOpenNewsConfig={() => setShowNewsConfigDialog(true)}
         hasAccount={!!accountId}
       />
+        </Suspense>
+      )}
 
       {/* Chart container — cursor is managed imperatively by DrawingToolsManager */}
       <div ref={containerRef} className="w-full h-full" onContextMenu={handleChartContextMenu} />

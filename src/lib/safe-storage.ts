@@ -28,6 +28,8 @@ export interface SafeStorage {
   /** Returns false when the value could not be persisted (quota, private mode). */
   setItem(key: string, value: string): boolean;
   removeItem(key: string): boolean;
+  /** All keys currently in the store (empty when storage is unavailable). */
+  keys(): string[];
   /** Parse a JSON value, falling back when it is missing or corrupt. */
   getJSON<T>(key: string, fallback: T): T;
   setJSON(key: string, value: unknown): boolean;
@@ -64,6 +66,21 @@ function makeStore(kind: StorageKind): SafeStorage {
         return true;
       } catch {
         return false;
+      }
+    },
+
+    keys(): string[] {
+      try {
+        const store = storage();
+        if (!store) return [];
+        const out: string[] = [];
+        for (let i = 0; i < store.length; i++) {
+          const k = store.key(i);
+          if (k) out.push(k);
+        }
+        return out;
+      } catch {
+        return [];
       }
     },
 

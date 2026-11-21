@@ -1,10 +1,13 @@
+import { lazy, Suspense } from "react";
 
 // ChartPanel HUD: legend header, bid/ask row, drawing overlays and the
 // object-tree overlay. Extracted verbatim from ChartPanel.tsx (v38).
 import { Clock, ListTree } from "lucide-react";
 import { cn } from "../../lib/utils.ts";
 import type { DrawingLine, Timeframe } from "./constants.ts";
-import { DrawingFloatingToolbar, DrawingSettingsDialog } from "./DrawingToolsOverlay.tsx";
+// v40: drawing toolbar/settings load on first selection, not with the chart.
+const DrawingFloatingToolbar = lazy(() => import("./DrawingToolsOverlay.tsx").then((m) => ({ default: m.DrawingFloatingToolbar })));
+const DrawingSettingsDialog = lazy(() => import("./DrawingToolsOverlay.tsx").then((m) => ({ default: m.DrawingSettingsDialog })));
 import { ObjectTreePanel } from "./ObjectTreePanel.tsx";
 import type { OhlcvLegend } from "./chart-panel-types.ts";
 import type { TickData } from "./chart-realtime.ts";
@@ -145,6 +148,7 @@ export function DrawingOverlays({
   if (!drawing) return null;
   if (showSettings) {
     return (
+      <Suspense fallback={null}>
       <DrawingSettingsDialog
         drawing={drawing}
         currentTf={currentTf}
@@ -152,9 +156,11 @@ export function DrawingOverlays({
         onRemove={onRemove}
         onClose={onCloseSettings}
       />
+      </Suspense>
     );
   }
   return (
+    <Suspense fallback={null}>
     <DrawingFloatingToolbar
       drawing={drawing}
       onUpdate={onUpdate}
@@ -162,6 +168,7 @@ export function DrawingOverlays({
       onRemove={onRemove}
       onOpenSettings={onOpenSettings}
     />
+    </Suspense>
   );
 }
 

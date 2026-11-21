@@ -82,7 +82,17 @@ function initializeSession(mode: Mode) {
     // Size of the backup currently in browser storage, against the same cap
     // flush() enforces — surfaced in the dashboard so the 4 MB ceiling is
     // visible long before a save starts failing (v39).
-    storageUsage: () => ({ bytes: safeStorage.getItem(key)?.length ?? 0, limit: MAX_BACKUP_BYTES }),
+    storageUsage: () => {
+      // The account blob is what the 4 MB cap governs. Terminal-local data
+      // (per-symbol drawings, chart templates — the oc_* keys) shares the
+      // browser's overall quota but not that cap; report it separately so
+      // no store grows invisibly (v40).
+      let otherBytes = 0;
+      for (const k of safeStorage.keys()) {
+        if (k.startsWith("oc_")) otherBytes += safeStorage.getItem(k)?.length ?? 0;
+      }
+      return { bytes: safeStorage.getItem(key)?.length ?? 0, otherBytes, limit: MAX_BACKUP_BYTES };
+    },
     inspectBackup: (text: string) => {
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 4 MB limit.");
       const data = parseBackup(JSON.parse(text) as unknown, mode);
