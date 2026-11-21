@@ -1,11 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   type CandlestickData,
+  CandlestickSeries,
   ColorType,
-  CrosshairMode,
   createChart,
+  createSeriesMarkers,
+  createTextWatermark,
+  CrosshairMode,
   type HistogramData,
+  HistogramSeries,
   type IChartApi,
+  type ISeriesMarkersPluginApi,
+  type ITextWatermarkPluginApi,
   type IPriceLine,
   type ISeriesApi,
   type ISeriesPrimitive,
@@ -187,6 +193,11 @@ export function ChartPanel({
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  // Lightweight Charts 5 plugin handles (v38): markers and the text
+  // watermark are plugins now, not series/chart options. Each handle is
+  // bound to one chart/series instance and recreated with it.
+  const markersPluginRef = useRef<{ series: ISeriesApi<"Candlestick">; api: ISeriesMarkersPluginApi<Time> } | null>(null);
+  const watermarkRef = useRef<ITextWatermarkPluginApi<Time> | null>(null);
 
   // Scroll-triggered historical extension — older bars prepended as the user
   // scrolls left past what the initial deep-fetch already loaded.
@@ -492,8 +503,13 @@ export function ChartPanel({
   useEffect(() => {
     const series = candleSeriesRef.current;
     if (!series) return;
+    if (markersPluginRef.current?.series !== series) {
+      markersPluginRef.current?.api.detach();
+      markersPluginRef.current = { series, api: createSeriesMarkers(series, []) };
+    }
+    const plugin = markersPluginRef.current.api;
     if (!replayTradeEvents || replayTradeEvents.length === 0) {
-      series.setMarkers([]);
+      plugin.setMarkers([]);
       return;
     }
     const markers: SeriesMarker<Time>[] = [];
@@ -503,9 +519,9 @@ export function ChartPanel({
     }
     // lightweight-charts requires markers sorted by time ascending
     markers.sort((a, b) => (a.time as number) - (b.time as number));
-    series.setMarkers(markers);
+    plugin.setMarkers(markers);
     return () => {
-      series.setMarkers([]);
+      plugin.setMarkers([]);
     };
   }, [replayTradeEvents, timeframe]);
 
@@ -581,14 +597,6 @@ export function ChartPanel({
         fixRightEdge: false,
         borderVisible: true,
       },
-      watermark: {
-        visible: true,
-        text: selectedSymbol,
-        fontSize: 56,
-        color: colors.watermark,
-        horzAlign: "center",
-        vertAlign: "center",
-      },
       handleScroll: {
         mouseWheel: true,
         pressedMouseMove: true,
@@ -605,7 +613,16 @@ export function ChartPanel({
 
     chartRef.current = chart;
 
-    const candleSeries = chart.addCandlestickSeries({
+    // LC5: the watermark is a pane plugin, created with the chart and
+    // updated by the watermark effect below.
+    watermarkRef.current = createTextWatermark(chart.panes()[0]!, {
+      visible: true,
+      horzAlign: "center",
+      vertAlign: "center",
+      lines: [{ text: selectedSymbol, color: colors.watermark, fontSize: 56, fontStyle: "" }],
+    });
+
+    const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: colors.up,
       downColor: colors.down,
       borderUpColor: colors.up,
@@ -632,7 +649,7 @@ export function ChartPanel({
     candleSeriesRef.current = candleSeries;
 
     // Volume histogram at the bottom of the chart
-    const volumeSeries = chart.addHistogramSeries({
+    const volumeSeries = chart.addSeries(HistogramSeries, {
       priceFormat: { type: "volume" },
       priceScaleId: "volume",
     });
@@ -739,6 +756,10 @@ export function ChartPanel({
       drawingManagerRef.current = null;
       setSelectedDrawingIds([]);
       setShowDrawingSettings(false);
+      markersPluginRef.current?.api.detach();
+      markersPluginRef.current = null;
+      watermarkRef.current?.detach();
+      watermarkRef.current = null;
       chart.remove();
       chartRef.current = null;
       candleSeriesRef.current = null;
@@ -772,15 +793,9 @@ export function ChartPanel({
 
   // Update watermark text when symbol changes (visibility comes from settings)
   useEffect(() => {
-    chartRef.current?.applyOptions({
-      watermark: {
-        visible: chartPrefs.showWatermark,
-        text: selectedSymbol,
-        fontSize: 56,
-        color: colors.watermark,
-        horzAlign: "center",
-        vertAlign: "center",
-      },
+    watermarkRef.current?.applyOptions({
+      visible: chartPrefs.showWatermark,
+      lines: [{ text: selectedSymbol, color: colors.watermark, fontSize: 56, fontStyle: "" }],
     });
   }, [selectedSymbol, colors.watermark, chartPrefs.showWatermark, chartEpoch]);
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { IChartApi, ISeriesApi, CandlestickData, Time } from "lightweight-charts";
-import { LineStyle } from "lightweight-charts";
+import { HistogramSeries, LineSeries, LineStyle } from "lightweight-charts";
 import {
   sma,
   ema,
@@ -51,7 +51,7 @@ export function useIndicators(
       switch (type) {
         case "SMA": {
           const data = sma(indCandles, config.defaultParams.period!);
-          const s = chart.addLineSeries({
+          const s = chart.addSeries(LineSeries, {
             color: config.color,
             lineWidth: 1,
             priceScaleId: "right",
@@ -62,7 +62,7 @@ export function useIndicators(
         }
         case "EMA": {
           const data = ema(indCandles, config.defaultParams.period!);
-          const s = chart.addLineSeries({
+          const s = chart.addSeries(LineSeries, {
             color: config.color,
             lineWidth: 1,
             priceScaleId: "right",
@@ -73,10 +73,10 @@ export function useIndicators(
         }
         case "RSI": {
           const data = rsi(indCandles, config.defaultParams.period);
-          const s = chart.addLineSeries({ color: config.color, lineWidth: 1, priceScaleId: "rsi" });
+          const s = chart.addSeries(LineSeries, { color: config.color, lineWidth: 1, priceScaleId: "rsi" });
           s.setData(data.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("RSI", s);
-          const refHigh = chart.addLineSeries({
+          const refHigh = chart.addSeries(LineSeries, {
             color: "#555",
             lineWidth: 1,
             lineStyle: LineStyle.Dashed,
@@ -84,7 +84,7 @@ export function useIndicators(
           });
           refHigh.setData(data.map((p) => ({ time: p.time as Time, value: 70 })));
           indicatorSeriesRef.current.set("RSI-70", refHigh);
-          const refLow = chart.addLineSeries({
+          const refLow = chart.addSeries(LineSeries, {
             color: "#555",
             lineWidth: 1,
             lineStyle: LineStyle.Dashed,
@@ -101,21 +101,21 @@ export function useIndicators(
             config.defaultParams.slow,
             config.defaultParams.signal,
           );
-          const mLine = chart.addLineSeries({
+          const mLine = chart.addSeries(LineSeries, {
             color: "#2196f3",
             lineWidth: 1,
             priceScaleId: "macd",
           });
           mLine.setData(data.macd.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("MACD-line", mLine);
-          const sLine = chart.addLineSeries({
+          const sLine = chart.addSeries(LineSeries, {
             color: "#ff9800",
             lineWidth: 1,
             priceScaleId: "macd",
           });
           sLine.setData(data.signal.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("MACD-signal", sLine);
-          const histo = chart.addHistogramSeries({ priceScaleId: "macd" });
+          const histo = chart.addSeries(HistogramSeries, { priceScaleId: "macd" });
           histo.setData(
             data.histogram.map((p) => ({
               time: p.time as Time,
@@ -132,21 +132,21 @@ export function useIndicators(
             config.defaultParams.period,
             config.defaultParams.stdDev,
           );
-          const upper = chart.addLineSeries({
+          const upper = chart.addSeries(LineSeries, {
             color: config.color + "80",
             lineWidth: 1,
             priceScaleId: "right",
           });
           upper.setData(data.upper.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("BOLL-upper", upper);
-          const mid = chart.addLineSeries({
+          const mid = chart.addSeries(LineSeries, {
             color: config.color,
             lineWidth: 1,
             priceScaleId: "right",
           });
           mid.setData(data.middle.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("BOLL-mid", mid);
-          const lower = chart.addLineSeries({
+          const lower = chart.addSeries(LineSeries, {
             color: config.color + "80",
             lineWidth: 1,
             priceScaleId: "right",
@@ -157,7 +157,7 @@ export function useIndicators(
         }
         case "ATR": {
           const data = atr(indCandles, config.defaultParams.period);
-          const s = chart.addLineSeries({ color: config.color, lineWidth: 1, priceScaleId: "atr" });
+          const s = chart.addSeries(LineSeries, { color: config.color, lineWidth: 1, priceScaleId: "atr" });
           s.setData(data.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("ATR", s);
           break;
@@ -168,14 +168,14 @@ export function useIndicators(
             config.defaultParams.kPeriod,
             config.defaultParams.dPeriod,
           );
-          const kLine = chart.addLineSeries({
+          const kLine = chart.addSeries(LineSeries, {
             color: "#ab47bc",
             lineWidth: 1,
             priceScaleId: "stoch",
           });
           kLine.setData(data.k.map((p) => ({ time: p.time as Time, value: p.value })));
           indicatorSeriesRef.current.set("STOCH-K", kLine);
-          const dLine = chart.addLineSeries({
+          const dLine = chart.addSeries(LineSeries, {
             color: "#ff7043",
             lineWidth: 1,
             priceScaleId: "stoch",
@@ -186,7 +186,7 @@ export function useIndicators(
         }
         case "VWAP": {
           const data = vwap(indCandles);
-          const s = chart.addLineSeries({
+          const s = chart.addSeries(LineSeries, {
             color: config.color,
             lineWidth: 2,
             lineStyle: LineStyle.Dashed,
