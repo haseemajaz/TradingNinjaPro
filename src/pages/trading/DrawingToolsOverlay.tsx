@@ -515,7 +515,7 @@ function TextSettings({
           fontWeight: drawing.bold ? 700 : 400,
           fontStyle: drawing.italic ? "italic" : "normal",
         }}
-        className="min-h-[120px] w-full resize-y rounded-md border border-border bg-secondary px-2.5 py-2 text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary/40"
+        className="min-h-[120px] w-full resize-y rounded-md border border-border bg-secondary px-2.5 py-2 text-sm leading-relaxed focus:outline-hidden focus:ring-1 focus:ring-primary/40"
       />
       <TextToggleRow
         label="Background"

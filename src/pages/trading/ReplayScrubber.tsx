@@ -110,7 +110,7 @@ export function ReplayScrubber({ accountId }: { accountId: string }) {
         {/* Thumb */}
         {thumbPct != null && (
           <div
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-orange-500 border-2 border-background shadow"
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-orange-500 border-2 border-background shadow-sm"
             style={{ left: `${thumbPct}%` }}
           />
         )}

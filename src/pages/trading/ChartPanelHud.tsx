@@ -198,7 +198,7 @@ export function ObjectTreeOverlay({
         title="Object tree (drawings)"
         onClick={onToggle}
         className={cn(
-          "absolute bottom-2 left-2 z-10 p-1.5 rounded-md border border-border bg-card/90 shadow",
+          "absolute bottom-2 left-2 z-10 p-1.5 rounded-md border border-border bg-card/90 shadow-sm",
           open ? "text-primary" : "text-muted-foreground hover:text-foreground",
         )}
       >

@@ -92,7 +92,7 @@ export function OrderConfirmDialog({
 
   return (
     <>
-      <div className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm" onClick={() => { if (!loading) onCancel(); }} />
+      <div className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-xs" onClick={() => { if (!loading) onCancel(); }} />
       <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget && !loading) onCancel(); }}>
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="order-confirm-title"
           onKeyDown={(e) => {

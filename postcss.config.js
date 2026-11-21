@@ -39,8 +39,10 @@ function scope(prefix, selector, prefixedSelector, filePath) {
 
 export default {
   plugins: [
-    (await import("tailwindcss")).default,
+    // Tailwind v4 (v39): the PostCSS integration moved to @tailwindcss/postcss
+    // and handles vendor prefixing itself, so autoprefixer is gone. The
+    // .opencharts scoping below is unchanged.
+    (await import("@tailwindcss/postcss")).default,
     prefixSelector({ prefix: SCOPE, transform: scope }),
-    (await import("autoprefixer")).default,
   ],
 };

@@ -178,7 +178,7 @@ export function PositionModifyDialog({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => { if (!saving) onClose(); }} />
+      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs" onClick={() => { if (!saving) onClose(); }} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="position-modify-title" tabIndex={-1} onKeyDown={(e) => handleDialogKeyDown(e, onClose, saving)} className="w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto bg-card border border-border rounded-xl shadow-2xl shadow-black/40">
           {/* Header */}

@@ -185,7 +185,7 @@ export function ChartToolbar({
                     placeholder="Search symbols..."
                     value={symbolFilter}
                     onChange={(e) => setSymbolFilter(e.target.value)}
-                    className="flex-1 bg-transparent text-base outline-none"
+                    className="flex-1 bg-transparent text-base outline-hidden"
                   />
                   <button
                     onClick={() => {
@@ -298,7 +298,7 @@ export function ChartToolbar({
             className={cn(
               "px-2 py-1 rounded-md text-xs font-medium transition-all",
               tf === timeframe
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "hover:bg-secondary/80 text-muted-foreground hover:text-foreground",
               isReplaying && "opacity-40 cursor-default",
             )}

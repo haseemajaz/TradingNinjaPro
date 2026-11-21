@@ -153,7 +153,7 @@ function AutosaveRow({ enabled, onToggle }: { enabled: boolean; onToggle: () => 
       >
         <span
           className={cn(
-            "inline-block h-3 w-3 rounded-full bg-white shadow transition-transform",
+            "inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform",
             enabled ? "translate-x-[18px]" : "translate-x-[2px]",
           )}
         />
@@ -192,7 +192,7 @@ function AddTemplateRow({ onAdd }: { onAdd: (name: string) => void }) {
         }}
         onBlur={commit}
         placeholder="Template name…"
-        className="w-full rounded border border-border bg-transparent px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
+        className="w-full rounded border border-border bg-transparent px-2 py-1 text-xs text-foreground outline-hidden focus:border-primary"
       />
     </div>
   );
