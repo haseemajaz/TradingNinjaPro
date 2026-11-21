@@ -68,7 +68,7 @@ export function OhlcvLegendRow({ legend, pipDigits }: { legend: OhlcvLegend; pip
 export function BidAskRow({ tick, pipDigits }: { tick: TickData; pipDigits: number }) {
   const spread = ((tick.ask - tick.bid) * 10 ** pipDigits).toFixed(1);
   return (
-    <div className="flex items-center gap-2 text-[10px] font-mono">
+    <div className="flex items-center gap-2 text-[11px] font-mono">
       <span className="text-muted-foreground/50">Bid</span>
       <span className="text-[#0ecb81]/80">{tick.bid.toFixed(pipDigits)}</span>
       <span className="text-muted-foreground/50">Ask</span>

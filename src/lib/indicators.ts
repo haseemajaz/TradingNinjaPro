@@ -3,6 +3,7 @@
  * Pure functions for computing chart indicators from OHLCV candle data.
  */
 
+import { PALETTE } from "./palette.ts";
 export interface CandleData {
   time: number;
   open: number;
@@ -322,7 +323,7 @@ export const INDICATOR_REGISTRY: IndicatorConfig[] = [
     label: "Simple Moving Average",
     pane: "overlay",
     defaultParams: { period: 20 },
-    color: "#f0b90b",
+    color: PALETTE.order,
   },
   {
     type: "EMA",

@@ -301,7 +301,7 @@ export function ChartTemplatesMenu(props: ChartTemplatesMenuProps) {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-full z-50 mt-1 w-60 rounded-lg border border-border bg-card/95 py-1 shadow-2xl backdrop-blur-xl">
-            <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Layout templates
             </div>
             <AutosaveRow
@@ -324,7 +324,7 @@ export function ChartTemplatesMenu(props: ChartTemplatesMenuProps) {
               onClick={() => setManageMode((v) => !v)}
             />
             <div className="my-1 border-t border-border" />
-            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Recently used
             </div>
             <div className="max-h-48 overflow-y-auto">

@@ -186,7 +186,7 @@ export function DisconnectedTradingBanner({ className }: { className?: string })
         <WifiOff className="h-3.5 w-3.5" />
         Data Feed Disconnected
       </div>
-      <p className="text-[10px] text-muted-foreground mt-0.5">
+      <p className="text-[11px] text-muted-foreground mt-0.5">
         Trading is disabled until the connection is restored
       </p>
     </div>

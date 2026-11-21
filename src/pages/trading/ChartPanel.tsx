@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { PALETTE } from "../../lib/palette.ts";
 import {
   type CandlestickData,
   CandlestickSeries,
@@ -488,7 +489,7 @@ export function ChartPanel({
         id: crypto.randomUUID(),
         type: "horizontal",
         price: rounded,
-        color: "#f0b90b",
+        color: PALETTE.order,
         alertEnabled: true,
         createdTf: timeframe,
       });

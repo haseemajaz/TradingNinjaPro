@@ -126,10 +126,10 @@ export function NewsOverlay({
                   </span>
                 </div>
               </div>
-              <div className="mt-2.5 pt-2 border-t border-border/40 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <div className="mt-2.5 pt-2 border-t border-border/40 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold text-[9px]",
+                    "inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold text-[11px]",
                     newsPopup.event.impact === "high"
                       ? "bg-red-500/15 text-red-500"
                       : newsPopup.event.impact === "medium"
@@ -156,7 +156,7 @@ export function NewsOverlay({
           setNewsPopup(null);
         }}
         className={cn(
-          "absolute bottom-2 right-24 z-10 flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium transition-all",
+          "absolute bottom-2 right-24 z-10 flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all",
           newsConfig.enabled
             ? "bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25"
             : "bg-secondary/60 text-muted-foreground border border-border hover:bg-secondary",
@@ -222,7 +222,7 @@ export function NewsOverlay({
                     onChange={(e) => setNewsConfig((c) => ({ ...c, lineColor: e.target.value }))}
                     className="w-6 h-5 rounded border-0 cursor-pointer p-0 bg-transparent"
                   />
-                  <span className="text-[9px] font-mono text-muted-foreground">
+                  <span className="text-[11px] font-mono text-muted-foreground">
                     {newsConfig.lineColor}
                   </span>
                 </div>
@@ -233,7 +233,7 @@ export function NewsOverlay({
               <div className="space-y-1.5">
                 <span
                   className={cn(
-                    "text-[10px] font-semibold uppercase tracking-wider",
+                    "text-[11px] font-semibold uppercase tracking-wider",
                     isDark ? "text-muted-foreground" : "text-gray-500",
                   )}
                 >
@@ -264,7 +264,7 @@ export function NewsOverlay({
               <div className="space-y-1.5">
                 <span
                   className={cn(
-                    "text-[10px] font-semibold uppercase tracking-wider",
+                    "text-[11px] font-semibold uppercase tracking-wider",
                     isDark ? "text-muted-foreground" : "text-gray-500",
                   )}
                 >

@@ -129,7 +129,7 @@ export function OrderModifyDialog({ order, onClose, onSaved, tick }: OrderModify
 
           <div className="px-5 py-4 space-y-3">
             <div>
-              <label htmlFor="order-price" className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              <label htmlFor="order-price" className="text-[11px] text-muted-foreground uppercase tracking-wider">
                 Price
               </label>
               <input
@@ -142,7 +142,7 @@ export function OrderModifyDialog({ order, onClose, onSaved, tick }: OrderModify
               />
             </div>
             <div>
-              <label htmlFor="order-quantity" className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              <label htmlFor="order-quantity" className="text-[11px] text-muted-foreground uppercase tracking-wider">
                 Quantity ({unitLabelCap})
               </label>
               <input
@@ -157,7 +157,7 @@ export function OrderModifyDialog({ order, onClose, onSaved, tick }: OrderModify
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="order-tp" className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                <label htmlFor="order-tp" className="text-[11px] text-muted-foreground uppercase tracking-wider">
                   Take Profit
                 </label>
                 <input
@@ -170,7 +170,7 @@ export function OrderModifyDialog({ order, onClose, onSaved, tick }: OrderModify
                 />
               </div>
               <div>
-                <label htmlFor="order-sl" className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                <label htmlFor="order-sl" className="text-[11px] text-muted-foreground uppercase tracking-wider">
                   Stop Loss
                 </label>
                 <input
@@ -185,7 +185,7 @@ export function OrderModifyDialog({ order, onClose, onSaved, tick }: OrderModify
             </div>
 
             {tick && (
-              <div className="text-[10px] text-muted-foreground flex gap-3">
+              <div className="text-[11px] text-muted-foreground flex gap-3">
                 <span>
                   Bid: <span className="font-mono text-sell">{formatNumber(tick.bid, 5)}</span>
                 </span>

@@ -1,3 +1,10 @@
+/* Breakpoint scale (v38): 360 / 480 / 640 / 900 / 1100 px, plus 481px as the
+ * lower bound of two range queries paired with the 480 step. Before v38 this
+ * file used 12 different widths; nearby values were snapped to the scale
+ * (400/420 -> 480, 540/700 -> 640, 800 -> 900, 1000 -> 1100) favouring the
+ * direction that applies layout tweaks earlier rather than removing them.
+ * New responsive rules must use one of these widths. */
+
 /*
  * Page shell for the hosted demo only.
  *
@@ -45,7 +52,7 @@ body {
 .tnp .tnp-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--n-text); text-decoration: none; font-size: 22px; font-weight: 750; letter-spacing: -.7px; flex-shrink: 0; }
 .tnp-mark { display: grid; place-items: center; width: 44px; height: 44px; background: var(--tnp-accent-strong); color: var(--tnp-on-accent); border-radius: 10px; }
 .tnp-pro { color: var(--n-accent); }
-.tnp-brand small { display: block; color: var(--n-muted); font-size: 10px; letter-spacing: 1.4px; font-weight: 600; }
+.tnp-brand small { display: block; color: var(--n-muted); font-size: 11px; letter-spacing: 1.4px; font-weight: 600; }
 .tnp-header-actions { display: flex; align-items: center; gap: 8px; }
 .tnp .tnp-focus-toggle, .tnp-risk-compact { display: none; }
 .tnp-practice { display: flex; align-items: center; gap: 6px; color: var(--n-green); padding: 0 12px; font-size: 14px; }
@@ -214,7 +221,7 @@ body {
 .tnp .tnp-checkbox input { width: 20px; height: 20px; min-height: 20px; margin: 1px 0 0; padding: 0; flex-shrink: 0; accent-color: var(--tnp-accent-strong); }
 .tnp-plan-verdict { padding: 16px; background: var(--n-soft); border-left: 3px solid var(--n-accent); }
 @media (max-width: 1100px) { .tnp-marketbar { padding: 0 16px; } .tnp-marketbar button { min-width: 95px; padding: 12px; font-size: 14px; } .tnp-version { display: none; } .tnp-marketbar button span { font-size: 12px; } .tnp-three-fields { grid-template-columns: 1fr; } .tnp-plan-layout { grid-template-columns: 220px minmax(0,1fr); } }
-@media (max-width: 800px) { .tnp-chart-grid { grid-template-columns: 1fr; } .tnp-workspace-intro { flex-direction: column; align-items: flex-start; gap: 20px; } .tnp-marketbar button span { display: none; } .tnp-marketbar nav { width: 100%; justify-content: space-between; } .tnp-marketbar button { min-width: 0; } .tnp-plan-layout { grid-template-columns: 1fr; } .tnp-plan-layout aside { position: static; } }
+@media (max-width: 900px) { .tnp-chart-grid { grid-template-columns: 1fr; } .tnp-workspace-intro { flex-direction: column; align-items: flex-start; gap: 20px; } .tnp-marketbar button span { display: none; } .tnp-marketbar nav { width: 100%; justify-content: space-between; } .tnp-marketbar button { min-width: 0; } .tnp-plan-layout { grid-template-columns: 1fr; } .tnp-plan-layout aside { position: static; } }
 @media (max-width: 640px) {
   .tnp-marketbar { padding: 0; }
   .tnp-marketbar nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -517,7 +524,7 @@ body {
 .tnp-split-card dt { color: var(--n-muted); font-size: 14px; }
 .tnp-split-card dd { font-size: 17px; font-weight: 700; margin: 4px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tnp .tnp-split-card .tnp-split-warning { padding: 10px 12px; border-left: 3px solid var(--n-accent); background: var(--n-soft); color: var(--n-text); }
-@media (max-width: 700px) { .tnp-split-review { padding: 16px; } .tnp-split-cards { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .tnp-split-review { padding: 16px; } .tnp-split-cards { grid-template-columns: 1fr; } }
 @media (max-width: 360px) { .tnp-split-review { padding: 12px; } .tnp-split-card { padding: 12px; } }
 .tnp .tnp-split-results > p { margin: 16px 0 0; }
 
@@ -535,7 +542,7 @@ body {
 .tnp-sample-review summary { cursor: pointer; color: var(--n-text); font-weight: 600; padding: 10px 0; }
 .tnp-sample-review summary:focus-visible { outline: 2px solid var(--n-accent); outline-offset: 3px; }
 .tnp .tnp-sample-review details p { max-width: 75ch; color: var(--n-muted); line-height: 1.5; margin: 12px 0 0; }
-@media (max-width: 1000px) { .tnp-sample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .tnp-sample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .tnp-sample-review { padding: 16px; } .tnp-sample-heading { flex-direction: column; } .tnp-sample-grid { grid-template-columns: 1fr; } .tnp-sample-grid > div { padding: 12px; } }
 @media (max-width: 360px) { .tnp-sample-review { padding: 12px; } .tnp-sample-grid { grid-template-columns: 1fr; } }
 
@@ -558,7 +565,7 @@ body {
 .tnp-concentration-grid small { display: block; }
 .tnp .tnp-concentration-note + .tnp-concentration-note { margin-top: 12px; }
 .tnp .tnp-concentration-empty { margin-top: 16px; }
-@media (max-width: 700px) { .tnp-concentration-head { flex-direction: column; } .tnp-concentration-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .tnp-concentration-head { flex-direction: column; } .tnp-concentration-grid { grid-template-columns: 1fr; } }
 @media (max-width: 360px) { .tnp-concentration { padding: 12px; } .tnp-results-nav { padding: 8px; } }
 
 /* A separate, clearly scoped period report; wraps without hiding disclosures. */
@@ -566,18 +573,18 @@ body {
 .tnp-split-export > div { min-width: 0; max-width: 70ch; }
 .tnp .tnp-split-export p { color: var(--n-muted); line-height: 1.5; margin: 8px 0 0; }
 .tnp-split-export button { flex-shrink: 0; }
-@media (max-width: 700px) { .tnp-split-export { align-items: stretch; flex-direction: column; gap: 12px; } .tnp-split-export button { width: 100%; } }
+@media (max-width: 640px) { .tnp-split-export { align-items: stretch; flex-direction: column; gap: 12px; } .tnp-split-export button { width: 100%; } }
 
 /* Exit-order sensitivity is a research comparison, not an execution control. */
 .tnp-order-key { padding: 14px 16px; border-left: 3px solid var(--n-accent); background: var(--n-soft); }
 .tnp .tnp-order-key p { color: var(--n-muted); line-height: 1.5; margin: 4px 0 0; max-width: 72ch; }
 .tnp .tnp-order-count { margin: 16px 0 0; color: var(--n-text); line-height: 1.5; overflow-wrap: anywhere; }
-@media (max-width: 400px) { .tnp-order-review .tnp-sensitivity-grid dd { grid-template-columns: 1fr; gap: 10px; } }
+@media (max-width: 480px) { .tnp-order-review .tnp-sensitivity-grid dd { grid-template-columns: 1fr; gap: 10px; } }
 
 /* Backtest request state is visible and remains operable on narrow screens. */
 .tnp-backtest-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tnp .tnp-backtest-progress, .tnp .tnp-backtest-feedback { margin: 12px 0 0; max-width: 72ch; padding: 12px 16px; border-left: 3px solid var(--n-accent); background: var(--n-soft); color: var(--n-text); line-height: 1.5; }
-@media (max-width: 400px) { .tnp-backtest-actions { flex-direction: column; align-items: stretch; } }
+@media (max-width: 480px) { .tnp-backtest-actions { flex-direction: column; align-items: stretch; } }
 .tnp-plan-preview { margin: 20px 0 16px; padding: 20px; background: var(--n-bg); border: 1px solid var(--n-line); border-radius: 8px; }
 .tnp-plan-preview-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .tnp-plan-preview-heading h3 { margin: 4px 0 0; font-size: 18px; }
@@ -589,7 +596,7 @@ body {
 .tnp-plan-rules { padding-top: 14px; border-top: 1px solid var(--n-line); }
 .tnp-plan-rules ul { margin: 8px 0 0; padding-left: 20px; color: var(--n-muted); line-height: 1.5; }
 .tnp .tnp-plan-preview p { margin: 12px 0 0; color: var(--n-muted); line-height: 1.5; max-width: 70ch; }
-@media (max-width: 700px) { .tnp-plan-preview { padding: 16px; } .tnp-plan-preview-heading { flex-direction: column; gap: 8px; } .tnp-plan-preview-heading > span { max-width: 100%; text-align: left; } .tnp-plan-preview dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 640px) { .tnp-plan-preview { padding: 16px; } .tnp-plan-preview-heading { flex-direction: column; gap: 8px; } .tnp-plan-preview-heading > span { max-width: 100%; text-align: left; } .tnp-plan-preview dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 
 /* Scanner coverage is descriptive, not a data-quality verdict. */
 .tnp-snapshot-coverage { margin: 20px 0; padding: 18px 20px; border: 1px solid var(--n-line); border-radius: 10px; background: var(--n-soft); }
@@ -602,7 +609,7 @@ body {
 .tnp-snapshot-coverage dd span { font-size: .85rem; font-weight: 400; color: var(--n-muted); }
 .tnp-snapshot-coverage .tnp-coverage-note { font-size: .85rem; }
 .tnp-scan-progress { padding: 12px 16px; border-left: 3px solid var(--n-accent); background: var(--n-soft); }
-@media (max-width: 420px) { .tnp-snapshot-coverage { padding: 14px; } .tnp-snapshot-coverage dl { grid-template-columns: 1fr; } .tnp-snapshot-coverage dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .tnp-snapshot-coverage dd { margin: 0; } }
+@media (max-width: 480px) { .tnp-snapshot-coverage { padding: 14px; } .tnp-snapshot-coverage dl { grid-template-columns: 1fr; } .tnp-snapshot-coverage dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .tnp-snapshot-coverage dd { margin: 0; } }
 
 /* RSI alert overview uses the same descriptive card language as scanner coverage. */
 .tnp-alert-overview { margin: 20px 0 16px; padding: 18px 20px; border: 1px solid var(--n-line); border-radius: 10px; background: var(--n-soft); }
@@ -612,9 +619,9 @@ body {
 .tnp-alert-overview dl > div { min-width: 0; padding: 12px 14px; border: 1px solid var(--n-line); border-radius: 8px; background: var(--n-panel); }
 .tnp-alert-overview dt { color: var(--n-muted); font-size: .85rem; }
 .tnp-alert-overview dd { margin: 5px 0 0; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-@media (max-width: 420px) { .tnp-alert-overview { padding: 14px; } .tnp-alert-overview dl { grid-template-columns: 1fr; } .tnp-alert-overview dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .tnp-alert-overview dd { margin: 0; } }
+@media (max-width: 480px) { .tnp-alert-overview { padding: 14px; } .tnp-alert-overview dl { grid-template-columns: 1fr; } .tnp-alert-overview dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .tnp-alert-overview dd { margin: 0; } }
 
-@media (min-width: 421px) and (max-width: 700px) { .tnp-alert-overview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 481px) and (max-width: 640px) { .tnp-alert-overview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Risk scenario: grouped inputs and a separate, non-executing quantity check. */
 .tnp-risk-dialog { width: min(720px, calc(100vw - 32px)); }
@@ -663,13 +670,13 @@ body {
 .tnp-snapshot-precision dl > div { min-width: 0; border-bottom: 1px solid var(--n-line); padding: 8px 0; }
 .tnp-snapshot-precision dt { color: var(--n-muted); }
 .tnp-snapshot-precision dd { margin: 4px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-@media (max-width: 700px) { .tnp-snapshot-precision dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 420px) { .tnp-snapshot-precision { padding: 14px; } .tnp-snapshot-precision dl { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .tnp-snapshot-precision dl { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) { .tnp-snapshot-precision { padding: 14px; } .tnp-snapshot-precision dl { grid-template-columns: 1fr; } }
 
 /* Five monitoring counts remain legible at desktop and narrow widths. */
 .tnp-rsi-overview dl { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-@media (min-width: 421px) and (max-width: 900px) { .tnp-rsi-overview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 420px) { .tnp-rsi-overview dl { grid-template-columns: 1fr; } }
+@media (min-width: 481px) and (max-width: 900px) { .tnp-rsi-overview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .tnp-rsi-overview dl { grid-template-columns: 1fr; } }
 
 /* History-length comparison: compact disclosure, responsive cards, no color-only meaning. */
 .tnp-history-check { margin: 18px 0; padding: 16px; border: 1px solid var(--n-line); border-radius: 8px; background: var(--n-panel); }
@@ -684,7 +691,7 @@ body {
 .tnp-history-grid dd { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 8px 0; overflow-wrap: anywhere; }
 .tnp-history-body .tnp-history-note { margin-bottom: 0; }
 .tnp-history-unavailable { padding: 12px; border-left: 3px solid var(--n-accent); background: var(--n-soft); }
-@media (max-width: 540px) { .tnp-history-check { padding: 14px; } .tnp-history-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .tnp-history-check { padding: 14px; } .tnp-history-grid { grid-template-columns: 1fr; } }
 
 /* Compact the phone terminal without hiding navigation or legal attribution. */
 @media (max-width: 640px) {

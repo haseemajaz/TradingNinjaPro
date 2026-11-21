@@ -211,7 +211,7 @@ export function BottomPanel({
             <t.icon className="h-3 w-3" />
             <span className="hidden md:inline">{t.label}</span>
             {t.count !== undefined && t.count > 0 && (
-              <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[9px]">
+              <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[11px]">
                 {t.count}
               </span>
             )}
@@ -228,7 +228,7 @@ export function BottomPanel({
               variant="destructive"
               size="sm"
               onClick={handleCloseAll}
-              className="text-[10px] h-5"
+              className="text-[11px] h-5"
               disabled={closeAllPositions.isPending || isDemo || !isFeedConnected}
             >
               Close All
@@ -239,7 +239,7 @@ export function BottomPanel({
         {activeAccount &&
           (tab === "positions" || tab === "orders" || tab === "history") &&
           !(tab === "positions" && openPositions.length > 0) && (
-            <span className="ml-auto text-[10px] text-muted-foreground font-mono px-2">
+            <span className="ml-auto text-[11px] text-muted-foreground font-mono px-2">
               {activeAccount.label || accountId?.slice(0, 8)}
             </span>
           )}
@@ -385,7 +385,7 @@ function TradeHistoryTable({ accountId }: { accountId: string | null }) {
         </tbody>
       </table>
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 py-1 border-t border-border text-[10px]">
+        <div className="flex items-center justify-center gap-2 py-1 border-t border-border text-[11px]">
           <button
             onClick={() => setPage(Math.max(1, page - 1))}
             disabled={page <= 1}
@@ -431,7 +431,7 @@ function EconomicCalendar() {
             safeStorage.setItem("tvEconCalendar", "false");
           }}
           className={cn(
-            "px-2 py-0.5 rounded text-[10px] font-medium",
+            "px-2 py-0.5 rounded text-[11px] font-medium",
             !useTvCalendar
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:bg-secondary",
@@ -445,7 +445,7 @@ function EconomicCalendar() {
             safeStorage.setItem("tvEconCalendar", "true");
           }}
           className={cn(
-            "px-2 py-0.5 rounded text-[10px] font-medium",
+            "px-2 py-0.5 rounded text-[11px] font-medium",
             useTvCalendar ? "bg-[#2962ff] text-white" : "text-muted-foreground hover:bg-secondary",
           )}
         >
@@ -475,7 +475,7 @@ function EconomicCalendar() {
           </thead>
           <tbody>
             <tr>
-              <td colSpan={7} className="px-3 py-1.5 bg-secondary/40 text-[10px] text-muted-foreground">
+              <td colSpan={7} className="px-3 py-1.5 bg-secondary/40 text-[11px] text-muted-foreground">
                 <span className="font-medium uppercase tracking-wide">Sample data</span> — switch
                 the TradingView calendar back on for live events.
               </td>
@@ -487,7 +487,7 @@ function EconomicCalendar() {
                 <td>
                   <span
                     className={cn(
-                      "px-1.5 py-0.5 rounded text-[9px] font-medium",
+                      "px-1.5 py-0.5 rounded text-[11px] font-medium",
                       impactColor[ev.impact],
                     )}
                   >
@@ -517,13 +517,13 @@ function NewsFeed() {
 
   return (
     <div className="divide-y divide-border/30">
-      <div className="px-3 py-1.5 bg-secondary/40 text-[10px] text-muted-foreground flex items-center gap-1.5">
+      <div className="px-3 py-1.5 bg-secondary/40 text-[11px] text-muted-foreground flex items-center gap-1.5">
         <span className="font-medium uppercase tracking-wide">Sample data</span>
         <span>— OpenCharts ships no news feed; connect a provider to make this live.</span>
       </div>
       {MOCK_NEWS.map((item, i) => (
         <div key={i} className="px-3 py-2 hover:bg-secondary/30 cursor-pointer">
-          <div className="flex items-center gap-2 text-[10px] text-muted-foreground mb-0.5">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-0.5">
             <span>{item.time}</span>
             <span className="text-muted-foreground">|</span>
             <span>{item.source}</span>

@@ -195,7 +195,7 @@ export function OrderPanel({
           <button
             onClick={onToggleMute}
             className={cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium border transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium border transition-colors",
               !soundMuted
                 ? "bg-accent/15 text-accent border-accent/30"
                 : "text-muted-foreground border-border hover:bg-secondary",
@@ -207,7 +207,7 @@ export function OrderPanel({
           <button
             onClick={onToggleOneClick}
             className={cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium border transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium border transition-colors",
               oneClick
                 ? "bg-buy/15 text-buy border-buy/30"
                 : "text-muted-foreground border-border hover:bg-secondary",
@@ -246,7 +246,7 @@ export function OrderPanel({
 
         {/* Order Type */}
         <div>
-          <label className="text-[10px] text-muted-foreground uppercase tracking-wider">
+          <label className="text-[11px] text-muted-foreground uppercase tracking-wider">
             Order Type
           </label>
           <div className="grid grid-cols-3 gap-1 mt-1">
@@ -255,7 +255,7 @@ export function OrderPanel({
                 key={t}
                 onClick={() => setOrderType(t)}
                 className={cn(
-                  "px-1 py-1 text-[10px] rounded border border-border",
+                  "px-1 py-1 text-[11px] rounded border border-border",
                   t === orderType
                     ? "bg-primary text-primary-foreground border-primary"
                     : "hover:bg-secondary",
@@ -269,7 +269,7 @@ export function OrderPanel({
 
         {/* Quantity */}
         <div>
-          <label className="text-[10px] text-muted-foreground uppercase tracking-wider">
+          <label className="text-[11px] text-muted-foreground uppercase tracking-wider">
             Volume (lots)
           </label>
           <div className="flex items-center gap-1 mt-1">
@@ -302,7 +302,7 @@ export function OrderPanel({
                 key={q}
                 onClick={() => setQuantity(String(q))}
                 className={cn(
-                  "flex-1 text-[10px] py-0.5 rounded border border-border",
+                  "flex-1 text-[11px] py-0.5 rounded border border-border",
                   parseFloat(quantity) === q ? "bg-secondary" : "hover:bg-secondary/50",
                 )}
               >
@@ -314,7 +314,7 @@ export function OrderPanel({
 
         {orderType === "LIMIT" && (
           <div>
-            <label className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            <label className="text-[11px] text-muted-foreground uppercase tracking-wider">
               Price
             </label>
             <input
@@ -330,7 +330,7 @@ export function OrderPanel({
 
         {orderType === "STOP" && (
           <div>
-            <label className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            <label className="text-[11px] text-muted-foreground uppercase tracking-wider">
               Stop Price
             </label>
             <input
@@ -346,7 +346,7 @@ export function OrderPanel({
         {/* TP / SL */}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            <label className="text-[11px] text-muted-foreground uppercase tracking-wider">
               Take Profit
             </label>
             <input
@@ -358,7 +358,7 @@ export function OrderPanel({
             />
           </div>
           <div>
-            <label className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            <label className="text-[11px] text-muted-foreground uppercase tracking-wider">
               Stop Loss
             </label>
             <input
@@ -392,10 +392,10 @@ export function OrderPanel({
             riskPct > 5 ? "text-destructive" : riskPct > 2 ? "text-warning" : "text-buy";
 
           return (
-            <div className="bg-secondary/50 rounded p-2 text-[10px] space-y-1 border border-border/50">
+            <div className="bg-secondary/50 rounded p-2 text-[11px] space-y-1 border border-border/50">
               <div className="flex items-center gap-1 mb-1">
                 <AlertTriangle className={cn("h-3 w-3", riskColor)} />
-                <span className="font-semibold text-[10px] uppercase tracking-wider text-muted-foreground">
+                <span className="font-semibold text-[11px] uppercase tracking-wider text-muted-foreground">
                   Risk Analysis
                 </span>
               </div>
@@ -431,7 +431,7 @@ export function OrderPanel({
                 </div>
               )}
               {riskPct > 5 && (
-                <div className="text-destructive text-[9px] flex items-center gap-1 mt-1">
+                <div className="text-destructive text-[11px] flex items-center gap-1 mt-1">
                   <AlertTriangle className="h-2.5 w-2.5" />
                   High risk — exceeds 5% of balance
                 </div>
@@ -442,7 +442,7 @@ export function OrderPanel({
 
         {/* Margin info */}
         {symbolInfo && tick && (
-          <div className="bg-secondary rounded p-2 text-[10px] space-y-1">
+          <div className="bg-secondary rounded p-2 text-[11px] space-y-1">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Contract Size</span>
               <span>{symbolInfo.contractSize?.toLocaleString()}</span>
@@ -469,10 +469,10 @@ export function OrderPanel({
 
         {isDemo && (
           <div className="bg-amber-500/10 border border-amber-500/30 rounded p-2 text-center">
-            <p className="text-amber-400 text-[10px] font-semibold uppercase tracking-wider">
+            <p className="text-amber-400 text-[11px] font-semibold uppercase tracking-wider">
               Demo Mode
             </p>
-            <p className="text-muted-foreground text-[10px] mt-0.5">
+            <p className="text-muted-foreground text-[11px] mt-0.5">
               Trading is disabled in demo mode
             </p>
           </div>

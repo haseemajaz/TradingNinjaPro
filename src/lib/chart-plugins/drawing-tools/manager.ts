@@ -5,6 +5,7 @@ import type {
   DrawingType,
   MagnetMode,
 } from "../../../pages/trading/constants";
+import { PALETTE } from "../../palette.ts";
 import { DrawingsPrimitive } from "./drawings-primitive";
 import { dist, type Pt, snapAngle } from "./geometry";
 import { hitTest } from "./hit-test";
@@ -305,7 +306,7 @@ export class DrawingToolsManager {
     }
     const base = {
       id: crypto.randomUUID(),
-      color: tool === "trendline" ? "#2196F3" : "#f0b90b",
+      color: tool === "trendline" ? "#2196F3" : PALETTE.order,
       createdTf: this.timeframe,
     };
     if (tool === "horizontal") return { ...base, type: "horizontal", price: p1.price };

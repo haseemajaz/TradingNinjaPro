@@ -198,7 +198,7 @@ export function PositionModifyDialog({
               </div>
               <div>
                 <h3 id="position-modify-title" className="text-sm font-semibold">Modify {position.symbolName}</h3>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {position.side} {position.quantity} @ {formatNumber(position.entryPrice, 5)}
                 </p>
               </div>
@@ -211,11 +211,11 @@ export function PositionModifyDialog({
           {/* Current Status */}
           <div className="px-5 py-3 grid grid-cols-3 gap-3 border-b border-border/40 text-center">
             <div>
-              <div className="text-[10px] text-muted-foreground">Current</div>
+              <div className="text-[11px] text-muted-foreground">Current</div>
               <div className="text-sm font-mono font-semibold">{currentPrice == null ? "Unavailable" : formatNumber(currentPrice, 5)}</div>
             </div>
             <div>
-              <div className="text-[10px] text-muted-foreground">P&L</div>
+              <div className="text-[11px] text-muted-foreground">P&L</div>
               <div
                 className={cn(
                   "text-sm font-mono font-semibold",
@@ -227,7 +227,7 @@ export function PositionModifyDialog({
             </div>
             {instrumentType === "FOREX" && (
               <div>
-                <div className="text-[10px] text-muted-foreground">Pips</div>
+                <div className="text-[11px] text-muted-foreground">Pips</div>
                 <div
                   className={cn(
                     "text-sm font-mono font-semibold",
@@ -247,7 +247,7 @@ export function PositionModifyDialog({
                 <WifiOff className="h-3.5 w-3.5" />
                 Quote unavailable or stale
               </div>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 Modifications are disabled until this pair has a fresh quote
               </p>
             </div>
@@ -286,13 +286,13 @@ export function PositionModifyDialog({
                 {/* Take Profit */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="position-tp" className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                    <label htmlFor="position-tp" className="text-[11px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                       <Target className="h-3 w-3 text-buy" /> Take Profit
                     </label>
                     {tpPnl !== null && (
                       <span
                         className={cn(
-                          "text-[10px] font-mono",
+                          "text-[11px] font-mono",
                           tpPnl >= 0 ? "text-buy" : "text-sell",
                         )}
                       >
@@ -314,7 +314,7 @@ export function PositionModifyDialog({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-[10px] h-5 mt-1 text-muted-foreground"
+                      className="text-[11px] h-5 mt-1 text-muted-foreground"
                       onClick={() => setTp("")}
                     >
                       Remove TP
@@ -325,13 +325,13 @@ export function PositionModifyDialog({
                 {/* Stop Loss */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="position-sl" className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                    <label htmlFor="position-sl" className="text-[11px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                       <Shield className="h-3 w-3 text-sell" /> Stop Loss
                     </label>
                     {slPnl !== null && (
                       <span
                         className={cn(
-                          "text-[10px] font-mono",
+                          "text-[11px] font-mono",
                           slPnl >= 0 ? "text-buy" : "text-sell",
                         )}
                       >
@@ -353,7 +353,7 @@ export function PositionModifyDialog({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-[10px] h-5 text-muted-foreground"
+                      className="text-[11px] h-5 text-muted-foreground"
                       onClick={handleSetBreakeven}
                     >
                       Breakeven ({formatNumber(position.entryPrice, 5)})
@@ -362,7 +362,7 @@ export function PositionModifyDialog({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[10px] h-5 text-muted-foreground"
+                        className="text-[11px] h-5 text-muted-foreground"
                         onClick={() => setSl("")}
                       >
                         Remove SL
@@ -374,7 +374,7 @@ export function PositionModifyDialog({
                 {/* Risk/Reward */}
                 {riskReward !== null && (
                   <div className="bg-secondary/50 rounded-lg p-2 text-center">
-                    <span className="text-[10px] text-muted-foreground">Risk:Reward</span>
+                    <span className="text-[11px] text-muted-foreground">Risk:Reward</span>
                     <span
                       className={cn(
                         "text-sm font-mono font-semibold ml-2",
@@ -404,7 +404,7 @@ export function PositionModifyDialog({
             {activeTab === "partial" && (
               <>
                 <div>
-                  <label htmlFor="position-quantity" className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <label htmlFor="position-quantity" className="text-[11px] text-muted-foreground uppercase tracking-wider">
                     Close Volume ({unitLabel})
                   </label>
                   <input
@@ -433,14 +433,14 @@ export function PositionModifyDialog({
                         key={pct}
                         onClick={() => setPartialQty(isFutures ? String(amt) : amt.toFixed(2))}
                         className={cn(
-                          "text-[10px] py-1.5 rounded border border-border transition-colors",
+                          "text-[11px] py-1.5 rounded border border-border transition-colors",
                           parseFloat(partialQty) === amt
                             ? "bg-accent/15 text-accent border-accent/30"
                             : "hover:bg-secondary",
                         )}
                       >
                         {pct}%
-                        <div className="text-[9px] text-muted-foreground">
+                        <div className="text-[11px] text-muted-foreground">
                           {isFutures ? amt : amt.toFixed(2)}
                         </div>
                       </button>

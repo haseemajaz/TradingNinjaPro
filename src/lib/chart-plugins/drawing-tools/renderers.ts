@@ -1,3 +1,4 @@
+import { PALETTE } from "../../palette.ts";
 import type { BitmapCoordinatesRenderingScope } from "fancy-canvas";
 import type { DrawingLine, DrawingLineStyle } from "../../../pages/trading/constants";
 import type { DrawCtxInfo, ResolvedEntry, ResolvedFibLevel } from "./types";
@@ -518,7 +519,7 @@ function drawAlertBadge(scope: BitmapCoordinatesRenderingScope, x: number, y: nu
   const ctx = scope.context;
   const r = 4 * scope.horizontalPixelRatio;
   ctx.save();
-  ctx.fillStyle = "#f0b90b";
+  ctx.fillStyle = PALETTE.order;
   ctx.strokeStyle = "#1b1f2a";
   ctx.lineWidth = scope.horizontalPixelRatio;
   ctx.beginPath();

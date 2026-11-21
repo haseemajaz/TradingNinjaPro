@@ -119,7 +119,7 @@ function ToggleRow({
     <div className={cn("flex items-center justify-between gap-4 py-2", disabled && "opacity-40")}>
       <div className="min-w-0">
         <div className="text-xs text-foreground">{label}</div>
-        {hint && <div className="text-[10px] text-muted-foreground">{hint}</div>}
+        {hint && <div className="text-[11px] text-muted-foreground">{hint}</div>}
       </div>
       <Switch checked={checked} onChange={disabled ? () => undefined : onChange} />
     </div>
@@ -165,7 +165,7 @@ function ColorRow({
         {value && (
           <button
             onClick={() => onChange("")}
-            className="text-[10px] text-muted-foreground hover:text-foreground"
+            className="text-[11px] text-muted-foreground hover:text-foreground"
           >
             Reset
           </button>
@@ -198,7 +198,7 @@ function ColorPairRow({
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-1 mt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground first:mt-0">
+    <div className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:mt-0">
       {children}
     </div>
   );
@@ -421,7 +421,7 @@ function EventsTab({
       >
         Configure news overlay…
       </button>
-      <p className="mt-2 text-[10px] text-muted-foreground">
+      <p className="mt-2 text-[11px] text-muted-foreground">
         Impact filter, event markers and no-trade window shading are configured in the news overlay
         dialog.
       </p>
@@ -459,7 +459,7 @@ function ChallengeTab({ prefs, hasAccount }: { prefs: ChartPreferences; hasAccou
         disabled={!master}
         onChange={(v) => set({ challengeProfitTargetLine: v })}
       />
-      <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
         Lines appear while you have an open position in the charted symbol — the price at which your
         equity would hit each limit is computed from your net exposure and moves with every tick.
         {!hasAccount && " Select an account to enable."}

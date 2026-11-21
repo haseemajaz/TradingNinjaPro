@@ -319,3 +319,26 @@
     }
   }
 }
+
+/* Accessibility parity with the hosted shell (v38). The shell stylesheet
+ * (app.css) has honoured prefers-reduced-motion for several releases; the
+ * terminal stylesheet did not, and it removed the default focus outline
+ * from inputs without a keyboard-visible replacement beyond a soft ring.
+ * In the library build these rules are scoped under .opencharts like every
+ * other selector here; in the hosted app they apply app-wide, matching the
+ * shell's own reduced-motion rule. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}

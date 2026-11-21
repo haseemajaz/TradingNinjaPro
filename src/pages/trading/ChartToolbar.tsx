@@ -274,14 +274,14 @@ export function ChartToolbar({
               symbolInfo?.tickSize ? String(symbolInfo.tickSize).split(".")[1]?.length || 2 : 5,
             )}
           </span>
-          <span className="text-muted-foreground text-[10px] font-medium">/</span>
+          <span className="text-muted-foreground text-[11px] font-medium">/</span>
           <span className="inline-flex items-center gap-1 px-1 md:px-1.5 py-0.5 rounded bg-[#f6465d]/15 text-[#f6465d] font-mono font-bold text-[12px] md:text-[13px] tabular-nums tracking-tight">
             {formatNumber(
               tick.ask,
               symbolInfo?.tickSize ? String(symbolInfo.tickSize).split(".")[1]?.length || 2 : 5,
             )}
           </span>
-          <span className="text-muted-foreground text-[10px] font-medium ml-0.5 hidden md:inline">
+          <span className="text-muted-foreground text-[11px] font-medium ml-0.5 hidden md:inline">
             Spread: {spread} points
           </span>
         </div>
@@ -338,7 +338,7 @@ export function ChartToolbar({
             <BarChart3 className="h-3 w-3" />
             Indicators
             {activeIndicators.length > 0 && (
-              <span className="bg-primary text-primary-foreground rounded-full px-1 text-[9px]">
+              <span className="bg-primary text-primary-foreground rounded-full px-1 text-[11px]">
                 {activeIndicators.length}
               </span>
             )}
@@ -360,7 +360,7 @@ export function ChartToolbar({
                     style={{ backgroundColor: ind.color }}
                   />
                   <span className="flex-1">{ind.label}</span>
-                  <span className="text-[10px] text-muted-foreground">{ind.pane}</span>
+                  <span className="text-[11px] text-muted-foreground">{ind.pane}</span>
                 </button>
               ))}
             </div>
@@ -502,7 +502,7 @@ function PluginsDropdown({
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
         {isActive && (
-          <span className="bg-primary text-primary-foreground rounded-full px-1 text-[9px]">
+          <span className="bg-primary text-primary-foreground rounded-full px-1 text-[11px]">
             {activePlugins.length}
           </span>
         )}
@@ -523,7 +523,7 @@ function PluginsDropdown({
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="flex-1">{label}</span>
-                {isOn && <span className="text-[10px] text-primary font-medium">ON</span>}
+                {isOn && <span className="text-[11px] text-primary font-medium">ON</span>}
               </button>
             );
           })}
@@ -575,7 +575,7 @@ function DrawingOptionToggle({
     >
       <Icon className="h-3.5 w-3.5 shrink-0" />
       <span className="flex-1">{label}</span>
-      {enabled && <span className="text-[10px] text-primary font-medium">ON</span>}
+      {enabled && <span className="text-[11px] text-primary font-medium">ON</span>}
     </button>
   );
 }
@@ -651,7 +651,7 @@ function DrawingToolsDropdown({
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
               <span className="flex-1">{label}</span>
-              <span className="text-[10px] text-muted-foreground/60">{shortcut}</span>
+              <span className="text-[11px] text-muted-foreground/60">{shortcut}</span>
             </button>
           ))}
 

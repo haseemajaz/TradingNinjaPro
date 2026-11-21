@@ -41,13 +41,13 @@ export function NewsFeed({ symbol }: { symbol: string }) {
           <span className="flex items-center gap-2">
             <Globe className="h-4 w-4 text-accent" /> Market News
           </span>
-          <span className="text-[9px] font-medium uppercase tracking-wide px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+          <span className="text-[11px] font-medium uppercase tracking-wide px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
             Sample data
           </span>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-3 pt-2 space-y-2">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           Placeholder items for {symbol} — connect a news provider to make this live.
         </p>
         {SAMPLE_HEADLINES.map((item) => (
@@ -58,15 +58,15 @@ export function NewsFeed({ symbol }: { symbol: string }) {
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium leading-tight line-clamp-2">{item.title}</p>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-[10px] text-muted-foreground">Sample</span>
-                <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+                <span className="text-[11px] text-muted-foreground">Sample</span>
+                <span className="text-[11px] text-muted-foreground flex items-center gap-0.5">
                   <Clock className="h-2.5 w-2.5" /> {item.time}
                 </span>
               </div>
             </div>
             <span
               className={cn(
-                "text-[9px] font-medium px-1.5 py-0.5 rounded shrink-0",
+                "text-[11px] font-medium px-1.5 py-0.5 rounded shrink-0",
                 IMPACT_COLORS[item.impact],
               )}
             >
