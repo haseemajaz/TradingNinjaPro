@@ -1,5 +1,16 @@
 # TradingNinjaPro v0.2.0
 
+## Unreleased — v41 candidate (22 November 2026 UTC)
+
+Implements the visual bundle (F7) from the v40 improvement audit: the last raw-palette pockets join the design-token system.
+
+- **The mobile trading panel's private theme is retired.** It styled itself with a slate + violet scheme (bg-slate-800/900 surfaces, violet-600 selection, raw red/emerald actions) that matched neither the terminal's tokens nor its light theme. It now uses the same tokens as everything else: card/secondary surfaces, border, foreground/muted-foreground text, the teal **accent** for selection and focus, and the **buy/sell** tokens for its BUY/SELL actions (matching the shared Button variants, including the `hover:bg-sell/90` treatment). The account bar, position cards, lot presets and SL/TP inputs follow the same mapping, so the panel now also renders correctly in the light theme.
+- **NewsOverlay no longer hand-rolls both themes.** Its popups used `isDark ? "#1e222d…" : "bg-white…"` ternaries with hard-coded TradingView hex; those branches collapse onto single token classes (`bg-card border-border`, `text-foreground`, `text-muted-foreground`), the impact scale maps to sell/warning/muted, the filter checkboxes to `accent-sell`/`accent-warning`/`accent-accent`, and the now-unused `isDark` prop is removed.
+- **The replay UI's orange is the warning token** (ReplayHUD badge/controls, ReplayScrubber progress + thumb); its event dots map to sell/buy/accent. Remaining one-off pockets converted the same way: context-menu and template-delete danger items (destructive), the market-closed banner and the order panel's stale-quote box (warning), and the dashboard news-impact colours (sell/warning/success).
+- **Guarded:** `src/__tests__/v41-regression.test.ts` fails if any raw Tailwind palette class appears in `src/pages` or `src/components`. One deliberate exception: `text-yellow-400` star icons (watchlist favourites, journal ratings) — star gold is pictorial, not theme. Census after this release: **0** off-token palette classes besides those five star usages, down from 74+ at the v40 audit.
+- No behaviour changes: this is class-for-class restyling onto tokens whose dark values sit close to the old palette shades, plus the NewsOverlay prop removal. Playwright e2e is still not re-run (Chromium approval outstanding); token swaps are exactly the kind of change it exists to eyeball, so run `npm run test:e2e` or push before deploying. This candidate is not deployed.
+
+
 ## Unreleased — v40 candidate (21 November 2026 UTC)
 
 Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement audit. Bundle A ("Prove it" — first CI/e2e run) still needs a Chromium approval or a git remote; bundle D (IndexedDB) remains designed and sequenced after A.
