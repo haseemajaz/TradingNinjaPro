@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -43,10 +43,10 @@ describe("v41 visual bundle (F7 tokens)", () => {
   it("no raw palette classes anywhere in pages/components except star gold", () => {
     const offenders: string[] = [];
     const walk = (dir: string) => {
-      for (const entry of readdirSync(join(here, "..", dir), { withFileTypes: true })) {
-        const rel = `${dir}/${entry.name}`;
-        if (entry.isDirectory()) walk(rel);
-        else if (entry.name.endsWith(".tsx")) {
+      for (const name of readdirSync(join(here, "..", dir))) {
+        const rel = `${dir}/${name}`;
+        if (statSync(join(here, "..", rel)).isDirectory()) walk(rel);
+        else if (name.endsWith(".tsx")) {
           for (const m of readSrc(rel).match(PALETTE_CLASS) ?? []) {
             if (m !== "text-yellow-400") offenders.push(`${rel}: ${m}`);
           }
