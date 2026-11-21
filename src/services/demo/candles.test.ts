@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isValidBundledSeries, loadSeries } from "./candles.ts";
+import { decodeColumnar, encodeColumnar } from "./data-codec.ts";
 const bars = () => Array.from({ length: 3 }, (_, i) => ({ time: 1700000000 + i * 3600, open: 10, high: 12, low: 9, close: 11, volume: 5 }));
 describe("bundled candle validation", () => {
   it("accepts a complete valid sequence and loads real bundled data", async () => {
@@ -12,8 +13,13 @@ describe("bundled candle validation", () => {
     expect(files).toHaveLength(48);
     for (const name of files) {
       const timeframe = name.match(/_(1m|5m|15m|30m|1h|4h|1d|1w)\.json$/)![1]!;
-      const data = (await bundles[name]!()).default;
+      const raw = (await bundles[name]!()).default;
+      const data = decodeColumnar(raw);
+      expect(data, name).not.toBeNull();
       expect(isValidBundledSeries(data, timeframe), name).toBe(true);
+      // The shipped payload is exactly the columnar encoding of the decoded
+      // series — this pins the fetch script's encoder to the runtime format.
+      expect(encodeColumnar(data!), name).toEqual(raw);
     }
   });
   it("rejects malformed first and last bars instead of silently dropping them", () => {

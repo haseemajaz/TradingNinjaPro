@@ -12,6 +12,7 @@
  * Usage: node scripts/fetch-demo-data.mjs
  */
 import { mkdir, writeFile } from "node:fs/promises";
+import { encodeColumnar } from "./lib-columnar.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -61,7 +62,7 @@ async function main() {
     for (const tf of TIMEFRAMES) {
       const candles = await fetchPair(pair, tf);
       const file = join(OUT_DIR, `${display}_${tf}.json`);
-      await writeFile(file, JSON.stringify(candles));
+      await writeFile(file, JSON.stringify(encodeColumnar(candles)));
       console.log(`${display} ${tf}: ${candles.length} bars`);
     }
   }

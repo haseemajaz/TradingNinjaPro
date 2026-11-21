@@ -1,4 +1,5 @@
 import type { Candle } from "../schemas.ts";
+import { decodeColumnar, type ColumnarCandles } from "./data-codec.ts";
 
 /**
  * Loads the bundled REAL OHLC history and serves it to the chart / feed.
@@ -14,7 +15,7 @@ import type { Candle } from "../schemas.ts";
  * replayed real ticks forward from "now".
  */
 
-const loaders = import.meta.glob<{ default: Candle[] }>("./data/*.json");
+const loaders = import.meta.glob<{ default: ColumnarCandles }>("./data/*.json");
 
 /** Resolved series, keyed "BTCUSD_1h". */
 const cache = new Map<string, Candle[]>();
@@ -61,7 +62,10 @@ export function loadSeries(symbol: string, timeframe: string): Promise<Candle[]>
 
   const promise = loader()
     .then((mod) => {
-      const bars = isValidBundledSeries(mod.default, timeframe) ? mod.default : [];
+      // Bundles ship columnar (v40); decode once, then apply the same
+      // whole-series validation the object format got.
+      const decoded = decodeColumnar(mod.default);
+      const bars = decoded && isValidBundledSeries(decoded, timeframe) ? decoded : [];
       cache.set(key, bars);
       return bars;
     })
