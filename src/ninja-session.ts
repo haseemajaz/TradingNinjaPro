@@ -79,6 +79,10 @@ function initializeSession(mode: Mode) {
     getState: () => current,
     updateWorkspace: (next: Workspace) => { workspace = WorkspaceSchema.parse(next); update(); flush(); },
     exportBackup: () => JSON.stringify(parseBackup(bundle(), mode), null, 2),
+    // Size of the backup currently in browser storage, against the same cap
+    // flush() enforces — surfaced in the dashboard so the 4 MB ceiling is
+    // visible long before a save starts failing (v39).
+    storageUsage: () => ({ bytes: safeStorage.getItem(key)?.length ?? 0, limit: MAX_BACKUP_BYTES }),
     inspectBackup: (text: string) => {
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 4 MB limit.");
       const data = parseBackup(JSON.parse(text) as unknown, mode);

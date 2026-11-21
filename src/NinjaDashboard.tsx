@@ -16,11 +16,15 @@ import { uid } from "./lib/uid.ts";
 import { snapshotIsStale, technicalSnapshot, type TechnicalSnapshot } from "./ninja-technical-snapshot.ts";
 import { useTradingStore } from "./services/store.tsx";
 import * as engine from "./services/demo/engine.ts";
+import { DEMO_CHANNELS, subscribeChannel } from "./services/demo/bus.ts";
 import { quoteIsFresh, type FeedHealth, type SymbolFeedStatus } from "./ninja-live.ts";
 
 export function BackupControls({ session, state }: { session: LocalSession; state: LocalState }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
+  // Cheap length read, derived during render: this component re-renders
+  // whenever the session state (incl. savedAt) changes, so it stays current.
+  const usage = session.storageUsage();
   const restore = async (input: HTMLInputElement) => {
     const selected = input.files?.[0]; if (!selected) return;
     try {
@@ -37,7 +41,7 @@ export function BackupControls({ session, state }: { session: LocalSession; stat
     <button disabled={state.status === "busy"} onClick={() => file.current?.click()}><Upload size={16} /> Restore</button>
     <input ref={file} type="file" accept=".json,application/json" aria-label="Restore local account backup" onChange={(e) => { void restore(e.currentTarget); }} hidden />
     <button disabled={state.status === "busy"} onClick={() => { if (window.confirm("Reset this mode’s financial practice account to $100,000 and remove all positions, orders, fills and closed history? Watchlists, plans and journal notes remain.")) { try { session.resetAccount(); window.location.reload(); } catch (e) { setMessage(e instanceof Error ? e.message : "Reset failed."); } } }}>Reset practice account</button>
-  </div><p>Backup contains this mode’s account, journal, watchlists, chart selections, plans, reviews, price alerts and RSI alerts. It excludes chart drawings, theme and third-party widget preferences. No cloud sync.</p>{message && <p role="status">{message}</p>}</div>;
+  </div><p>Backup contains this mode’s account, journal, watchlists, chart selections, plans, reviews, price alerts and RSI alerts. It excludes chart drawings, theme and third-party widget preferences. No cloud sync.</p>{usage.bytes > 0 && <p role="status">Saved backup: ~{(usage.bytes / 1_000_000).toFixed(2)} MB of the {(usage.limit / 1_000_000).toFixed(0)} MB local limit.{usage.bytes > usage.limit * 0.75 && <b> Getting close to the limit — download a backup; if saving starts to fail, resetting older financial history is the recovery.</b>}</p>}{message && <p role="status">{message}</p>}</div>;
 }
 
 
@@ -153,7 +157,28 @@ export function NinjaDashboard({ session, state, dark, adapter, demo, health, ge
   const [query, setQuery] = useState("");
   const [assetToAdd, setAssetToAdd] = useState<string>("BTCUSD");
   const [error, setError] = useState("");
-  useEffect(() => { const t = setInterval(() => { setSnapshot(engine.exportPaperSnapshot()); }, 1500); return () => clearInterval(t); }, []);
+  // v39: event-driven instead of a 1.5 s poll. exportPaperSnapshot() deep-
+  // clones the whole account (fills + closed history included), so polling
+  // cloned it ~40x a minute even when nothing had changed. The engine
+  // publishes every state change on the demo bus (account incl. equity,
+  // positions, orders); refresh on those, coalesced to at most one clone
+  // per 1.5 s during bursts, with a 30 s safety poll and a refresh when the
+  // tab becomes visible again.
+  useEffect(() => {
+    let last = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => { last = Date.now(); setSnapshot(engine.exportPaperSnapshot()); };
+    const onEvent = () => {
+      const wait = 1500 - (Date.now() - last);
+      if (wait <= 0) refresh();
+      else if (timer === undefined) timer = setTimeout(() => { timer = undefined; refresh(); }, wait);
+    };
+    const offs = [DEMO_CHANNELS.account, DEMO_CHANNELS.positions, DEMO_CHANNELS.orders].map((ch) => subscribeChannel(ch, onEvent));
+    const safety = setInterval(refresh, 30_000);
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { offs.forEach((off) => off()); clearInterval(safety); if (timer !== undefined) clearTimeout(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, []);
   const update = (next: Workspace) => { try { session.updateWorkspace(next); setError(""); return true; } catch { setError("Workspace could not be saved. Check list names and the storage status."); return false; } };
   const upgradeCosts = () => { if (window.confirm("Upgrade this account to the v2 execution model? Fills from now on include 10 bps commission and 5 bps adverse slippage per fill. Open positions keep their current entry price, margin and costs — nothing is re-priced.")) { engine.upgradeExecutionModel(); setSnapshot(engine.exportPaperSnapshot()); } };
   const addList = () => {
