@@ -39,7 +39,7 @@ describe("v40 slim data", () => {
 describe("v40 resilience", () => {
   it("shell views render inside an error boundary with a recovery fallback", () => {
     const shell = readSrc("TradingNinjaPro.tsx");
-    expect(shell).toContain("<ErrorBoundary key={view}");
+    expect(shell).toContain("<ShellErrorBoundary key={view}");
     expect(shell).toContain("This view hit a problem");
     expect(shell).toContain("has not been changed");
   });

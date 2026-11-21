@@ -24,6 +24,20 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
 }
 
 const core = readFileSync(join(ROOT, "dist-lib/index.js"), "utf8");
+// v40: the library build emits shared chunk files (dist-lib/chunks/*.js)
+// since the terminal gained lazy boundaries; a dependency's external import
+// may live in a chunk rather than in index.js itself. The contract being
+// checked is unchanged — every required dep is imported externally from
+// somewhere in the emitted graph and bundled nowhere — so scan all of it.
+import { readdirSync } from "node:fs";
+const emitted = [core];
+const chunksDir = join(ROOT, "dist-lib/chunks");
+try {
+  for (const name of readdirSync(chunksDir)) {
+    if (name.endsWith(".js")) emitted.push(readFileSync(join(chunksDir, name), "utf8"));
+  }
+} catch { /* no chunks emitted */ }
+const emittedAll = emitted.join("\n");
 if (/USD_(1m|5m|15m|30m|1h|4h|1d|1w)/.test(core)) {
   failures.push("dist-lib/index.js references bundled candle data; it belongs in the demo entry");
 }
@@ -31,11 +45,11 @@ if (/USD_(1m|5m|15m|30m|1h|4h|1d|1w)/.test(core)) {
 // A dependency bundled into the library ships a second copy into every host.
 for (const dep of [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})]) {
   if (dep === "vitest") continue;
-  const imported = new RegExp(`from ["']${dep.replace("/", "\/")}(["']|/)`).test(core);
-  const bundledMarker = new RegExp(`node_modules[\\/]${dep.replace("/", "[\\/]")}[\\/]`).test(core);
+  const imported = new RegExp(`from ["']${dep.replace("/", "\/")}(["']|/)`).test(emittedAll);
+  const bundledMarker = new RegExp(`node_modules[\\/]${dep.replace("/", "[\\/]")}[\\/]`).test(emittedAll);
   if (bundledMarker) failures.push(`${dep} appears to be bundled into dist-lib/index.js`);
   if (!imported && ["react", "lightweight-charts", "@tanstack/react-query", "zustand"].includes(dep)) {
-    failures.push(`${dep} is not imported externally from dist-lib/index.js`);
+    failures.push(`${dep} is not imported externally from dist-lib`);
   }
 }
 
