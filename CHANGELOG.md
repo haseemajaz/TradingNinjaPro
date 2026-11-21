@@ -1,5 +1,16 @@
 # TradingNinjaPro v0.2.0
 
+## Unreleased — v40 candidate (21 November 2026 UTC)
+
+Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement audit. Bundle A ("Prove it" — first CI/e2e run) still needs a Chromium approval or a git remote; bundle D (IndexedDB) remains designed and sequenced after A.
+
+- **Demo data is now columnar.** The 48 bundled candle series shipped as arrays of objects with the keys repeated per candle (4.24 MB of JSON). They now ship as parallel arrays (`{t, o, h, l, c, v}`) via a small codec (`src/services/demo/data-codec.ts`); the loader decodes once and applies the same whole-series validation as before, and the fetch script emits the new format (`scripts/lib-columnar.mjs`). Measured: series payloads **4,237,045 → 2,190,577 chars (−48.3%)**, built data chunks 4.27 MB → 2.24 MB, total dist 6.9 MB → 4.9 MB. The bundle test now round-trips every shipped file (encode(decode(raw)) === raw), pinning the script encoder and the runtime decoder to identical behaviour.
+- **Shell views have an error boundary.** The terminal core had one; the dashboard, planner and other shell views did not, so a render error there unmounted the whole app to a blank page. The view tree now renders inside the existing `ErrorBoundary`, keyed by view (switching views resets it), with a recovery fallback in the shell's own style: an explanation that the local account is stored separately and unchanged, a Reload button, and BackupControls so the account can be exported even while a view is broken. Chunk-load errors continue to be handled by the boundary's and `main.tsx`'s reload-once logic.
+- **Terminal chunk split.** `ChartSettingsDialog` and the drawing-tools overlay components (context menu, floating toolbar, settings dialog — `DrawingToolsOverlay.tsx`) are `React.lazy` chunks loaded on first interaction instead of with the chart. The terminal chunk drops **324 KB → 268 KB (−17%)**. The drawing manager/renderers stay in the terminal chunk: they are the chart's drawing engine, attached as primitives, not interaction-only UI — the audit's larger estimate assumed they could move too.
+- **Storage visibility completed.** `storageUsage()` now also counts the terminal-local stores (per-symbol drawings, chart templates — the `oc_*` localStorage keys, via a new guarded `keys()` on the safe-storage wrapper) and BackupControls shows them as a separate line. Previously they shared the browser quota invisibly, outside both the 4 MB account cap and the headroom display.
+- Added `src/__tests__/v40-regression.test.ts` (6 tests). Playwright e2e is still not re-run (Chromium approval outstanding); the lazy-chunk splits and the boundary fallback are the kind of change it exists to check, so run `npm run test:e2e` or push before deploying. This candidate is not deployed.
+
+
 ## Unreleased — v39 candidate (21 November 2026 UTC)
 
 - Platform majors, all of them: **Vite 6 → 8.3** (Rolldown build; `@vitejs/plugin-react` 4 → 6; first load improved to 77–81% of budget), **Tailwind CSS 3 → 4.3**, **ESLint 9 → 10**, **Vitest 4 → 5**. TypeScript stays on 5.9, as previously decided.
