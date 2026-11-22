@@ -42,8 +42,10 @@ describe("v42 steady suite + release hygiene", () => {
 
   it("the changelog groups candidates under one parent with the 0.3.0 rule (F4)", () => {
     const changelog = readProject("CHANGELOG.md");
-    expect(changelog).toContain("## Pre-0.3.0 development candidates");
-    expect(changelog).toContain("0.3.0 will be cut when the Playwright");
+    // v43 fulfilled the rule: the candidate parent was promoted to the
+    // v0.3.0 release heading. The grouping itself (one parent, no stacked
+    // "Unreleased" release headings) is still guarded here and in v43's test.
+    expect(changelog).toContain("## v0.3.0 (22 November 2026)");
     expect(changelog).not.toMatch(/^## Unreleased — v\d+ candidate/m);
   });
 });
