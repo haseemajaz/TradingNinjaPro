@@ -33,7 +33,7 @@ export function BackupControls({ session, state }: { session: LocalSession; stat
       const text = await selected.text();
       const preview = session.inspectBackup(text);
       if (!window.confirm(`Restore ${preview.mode} backup saved ${preview.savedAt}?\nBalance: ${preview.balance.toLocaleString(undefined, { style: "currency", currency: "USD" })}\n${preview.positions} positions, ${preview.orders} order records, ${preview.closed} closes, ${preview.journal} journal entries, ${preview.plans} plans, ${preview.reviews} reviews and ${preview.alerts} price alerts and ${preview.indicatorAlerts} RSI alerts.\n\nThis replaces this mode’s saved account and workspace. Export a current backup first. Other modes are not changed; chart drawings and theme are excluded.`)) return;
-      session.importBackup(text); window.location.reload();
+      await session.importBackup(text); window.location.reload();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Backup could not be restored."); }
     finally { input.value = ""; }
   };

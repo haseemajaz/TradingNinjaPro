@@ -161,13 +161,23 @@ function initializeSession(mode: Mode) {
       const data = parseBackup(JSON.parse(text) as unknown, mode);
       return { mode: data.mode, savedAt: data.savedAt, balance: data.account.account.balance, positions: data.account.positions.length, orders: data.account.orders.length, closed: data.account.closed.length, journal: data.journal.length, plans: data.workspace.plans.length, reviews: data.workspace.reviews.length, alerts: data.workspace.alerts.length, indicatorAlerts: data.workspace.indicatorAlerts.length };
     },
-    importBackup: (text: string) => {
+    importBackup: async (text: string) => {
       if (!locked) throw new Error("Close the other account tab before restoring a backup.");
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 4 MB limit.");
       const next = parseBackup(JSON.parse(text) as unknown, mode);
-      if (!safeStorage.setItem(key, JSON.stringify(next))) throw new Error("Not enough browser storage. Existing account was not replaced.");
       // Do not let pagehide overwrite the newly imported account with old RAM.
       importing = true; clearTimeout(timer);
+      // The restore replaces the account in BOTH stores (v44 fix): a
+      // backup's savedAt is its export time — older than the live
+      // session's latest flush — so writing only localStorage would lose
+      // the boot-time reconciliation to the newer IndexedDB record and
+      // the restore would silently not take. Awaited, so the caller's
+      // reload cannot race ahead of the IDB write. Durable when either
+      // store accepts it, like flush().
+      const serialized = JSON.stringify(next);
+      const localOk = safeStorage.setItem(key, serialized);
+      const idbOk = await idbStorage.set(key, serialized);
+      if (!localOk && !idbOk) throw new Error("Not enough browser storage. Existing account was not replaced.");
     },
     resetAccount: () => {
       if (!locked) throw new Error("This tab does not own the local account.");
