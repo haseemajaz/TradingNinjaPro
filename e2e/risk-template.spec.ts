@@ -5,6 +5,9 @@ test('mobile risk scenario and native template restore', async ({ page }) => {
   await page.goto('/?mode=demo'); await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible();
   await page.getByRole('button', { name: 'Risk calculator', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Plan your risk' });
+  await dialog.getByLabel('Fee per fill (bps)').fill('0');
+  await dialog.getByLabel('Adverse slippage per fill (bps)').fill('0');
+  await dialog.getByLabel('Assumed leverage').fill('1');
   await expect(dialog.getByText('Estimated units')).toContainText('50');
   await dialog.getByLabel('Target price (optional)').fill('104');
   await expect(dialog.getByText('Net reward / risk')).toContainText('2R');

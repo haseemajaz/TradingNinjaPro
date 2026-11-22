@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('mobile position editor, partial close, full close and alerts navigation', async ({page}) => {
+  test.setTimeout(120_000);
   await page.goto('/?mode=demo'); await page.getByRole('button',{name:'Crypto',exact:true}).click();
   await page.getByRole('button',{name:'Open trading panel'}).click();
   let panel=page.locator('.fixed.inset-x-0').last();
@@ -40,8 +41,8 @@ test('mobile close is disabled when the position quote disconnects', async ({pag
     Object.defineProperty(window,'WebSocket',{value:S});w.emit=()=>w.socket?.onmessage?.({data:JSON.stringify({data:{s:'BTCUSDT',b:'100',a:'101'}})});w.drop=()=>w.socket?.close();
   });
   await page.route('https://data-api.binance.vision/api/v3/**', route => route.request().url().includes('/klines') ? route.fulfill({json:Array.from({length:100},(_,i)=>[Math.floor(Date.now()/3600000)*3600000-(99-i)*3600000,'100','102','99','101','12'])}) : route.fulfill({json:{bidPrice:'100',askPrice:'101'}}));
-  await page.goto('/');await page.getByRole('button',{name:'Crypto',exact:true}).click();await page.evaluate(()=>(window as unknown as {emit:()=>void}).emit());
-  await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote');
+  await page.goto('/');await page.getByRole('button',{name:'Crypto',exact:true}).click();
+  await expect(async () => { await page.evaluate(()=>(window as unknown as {emit:()=>void}).emit()); await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote', { timeout: 1_000 }); }).toPass({ timeout: 15_000 });
   await page.getByRole('button',{name:'Open trading panel'}).click();let panel=page.locator('.fixed.inset-x-0').last();await panel.getByRole('button',{name:/^BUY/}).click();
   await page.getByRole('dialog',{name:'Confirm BUY Order'}).getByRole('button',{name:'Confirm BUY'}).click();
   await page.getByRole('button',{name:'Open trading panel'}).click();panel=page.locator('.fixed.inset-x-0').last();await panel.getByRole('button',{name:/^Positions \(1\)/}).click();

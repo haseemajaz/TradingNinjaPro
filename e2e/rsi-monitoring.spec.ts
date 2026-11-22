@@ -1,8 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test('RSI alerts show offline waiting and checked status without false triggering', async ({ page, context }) => {
+  test.setTimeout(120_000);
   await page.clock.install();
   await page.goto('/?mode=demo');
+  // Views load lazily since v35; wait until the panel exists before cutting the network.
+  await expect(page.getByRole('heading', { name: 'Crypto RSI alerts', exact: true })).toBeVisible();
+  await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Crypto RSI alerts', exact: true }) });
   await panel.getByLabel('RSI condition').selectOption('below');

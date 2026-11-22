@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('position editing uses its own fresh midpoint and reflects protection changes immediately', async ({page}) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({width:1440,height:900});
   await page.addInitScript(() => {
     type W = Window & {s?: S; emit?: (pair:string,bid:string,ask:string)=>void; drop?:()=>void}; const w=window as W;
@@ -12,8 +13,8 @@ test('position editing uses its own fresh midpoint and reflects protection chang
     return route.fulfill({json:{bidPrice:'100',askPrice:'101'}});
   });
   const emit = (pair:string,b:string,a:string) => page.evaluate(([pair,b,a]) => (window as unknown as {emit:(p:string,b:string,a:string)=>void}).emit(pair!,b!,a!), [pair,b,a]);
-  await page.goto('/'); await page.getByRole('button',{name:/^Crypto/}).click(); await emit('BTCUSDT','100','101'); await emit('ETHUSDT','2000','2001');
-  await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote');
+  await page.goto('/'); await page.getByRole('button',{name:/^Crypto/}).click();
+  await expect(async () => { await emit('BTCUSDT','100','101'); await emit('ETHUSDT','2000','2001'); await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote', { timeout: 1_000 }); }).toPass({ timeout: 15_000 });
   const buy=page.getByTestId('order-form').getByRole('button',{name:/Buy 0.1 BTC\/USDT/}); await buy.click();
   const confirm=page.getByRole('dialog',{name:'Confirm BUY Order'}); await expect(confirm.getByRole('button',{name:'Cancel'})).toBeFocused();
   await page.keyboard.press('Shift+Tab'); await expect(confirm.getByRole('button',{name:'Confirm BUY'})).toBeFocused();

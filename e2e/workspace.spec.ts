@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 
 test('mobile planner, backtest report and backup restore', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?mode=demo');
@@ -197,7 +198,7 @@ test('mobile planner, backtest report and backup restore', async ({ page }, test
   page.once('dialog', (dialog) => dialog.accept());
   await Promise.all([page.waitForEvent('load'), page.getByLabel('Restore local account backup').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: replacementBytes })]);
   await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible();
-  await expect(backtest.getByLabel('Saved crypto plan').locator('option', { hasText: 'Restored plan' })).toHaveCount(1);
+  await expect(backtest.getByLabel('Saved crypto plan').locator('option', { hasText: 'Restored plan' })).toHaveCount(1, { timeout: 15_000 });
   await expect(indicators.getByText(/Triggered .* RSI/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);

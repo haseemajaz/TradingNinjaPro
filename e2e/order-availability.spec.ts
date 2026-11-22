@@ -30,8 +30,10 @@ test('desktop order ticket follows selected-pair freshness', async ({ page }) =>
   await expect(form).toContainText('BTC/USDT');
   await expect(form.getByRole('status')).toContainText('New orders are paused');
   await expect(form.getByRole('button', { name: /Waiting for fresh pair quote|Disconnected — Trading Disabled/ })).toBeDisabled();
-  await page.evaluate(() => (window as unknown as { emitQuote: (s: string) => void }).emitQuote('BTCUSDT'));
-  await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote');
+  await expect(async () => {
+    await page.evaluate(() => (window as unknown as { emitQuote: (s: string) => void }).emitQuote('BTCUSDT'));
+    await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote', { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(form.getByRole('button', { name: /Buy 0.1 BTC\/USDT/ })).toBeEnabled();
   await page.evaluate(() => (window as unknown as { disconnectQuote: () => void }).disconnectQuote());
   await expect(form.getByRole('button', { name: /Waiting for fresh pair quote|Disconnected — Trading Disabled/ })).toBeDisabled();
@@ -44,11 +46,13 @@ test('mobile order buttons follow feed and panel controls are named', async ({ p
   await page.getByRole('button', { name: 'Open trading panel' }).click();
   await expect(page.getByRole('button', { name: 'Close trading panel' })).toBeVisible();
   await expect(page.locator('.fixed.inset-x-0')).toContainText('Balance: $100,000');
-  await expect(page.locator('p.text-amber-300').getByText(/New orders are paused until a fresh stream quote arrives/)).toBeVisible();
+  await expect(page.locator('.fixed.inset-x-0').getByText(/New orders are paused until a fresh stream quote arrives/)).toBeVisible();
   await expect(page.locator('.fixed.inset-x-0').getByRole('button', { name: /^BUY/ })).toBeDisabled();
   await expect(page.locator('.fixed.inset-x-0').getByRole('button', { name: /^SELL/ })).toBeDisabled();
-  await page.evaluate(() => (window as unknown as { emitQuote: (s: string) => void }).emitQuote('BTCUSDT'));
-  await expect(page.locator('.fixed.inset-x-0').getByRole('button', { name: /^BUY/ })).toBeEnabled();
+  await expect(async () => {
+    await page.evaluate(() => (window as unknown as { emitQuote: (s: string) => void }).emitQuote('BTCUSDT'));
+    await expect(page.locator('.fixed.inset-x-0').getByRole('button', { name: /^BUY/ })).toBeEnabled({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await page.evaluate(() => (window as unknown as { disconnectQuote: () => void }).disconnectQuote());
   await expect(page.locator('.fixed.inset-x-0').getByRole('button', { name: /^BUY/ })).toBeDisabled();
   await page.getByRole('button', { name: 'Close trading panel' }).click();

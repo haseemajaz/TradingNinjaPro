@@ -22,8 +22,15 @@ test.beforeEach(async ({ page }) => {
     } else await route.fulfill({ json: { bidPrice: '100', askPrice: '101' } });
   });
   await page.goto('/'); await page.getByRole('button', { name: /^Crypto/ }).click();
-  await page.evaluate(() => (window as unknown as {emitQuote: (b:string,a:string)=>void}).emitQuote('100', '101'));
-  await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote');
+  await expect(async () => {
+    await page.evaluate(() => (window as unknown as {emitQuote: (b:string,a:string)=>void}).emitQuote('100', '101'));
+    await expect(page.getByLabel('Selected pair stream status')).toContainText('Fresh pair quote', { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await page.evaluate(() => {
+    const w = window as unknown as { emitQuote: (b: string, a: string) => void; liveQuote?: [string, string] };
+    w.liveQuote = ['100', '101'];
+    window.setInterval(() => { if (w.liveQuote) w.emitQuote(w.liveQuote[0]!, w.liveQuote[1]!); }, 1_000);
+  });
 });
 
 test('stop edit applies and a disconnected local cancellation survives reconnection', async ({page}) => {
@@ -63,9 +70,10 @@ test('confirmation and position valuation use the paper midpoint', async ({page}
   await expect(confirm).toContainText('can change');
   await confirm.getByRole('button', {name:'Confirm BUY'}).click();
   await expect(page.locator('tr').filter({hasText:'LONG'})).toContainText('100.50000');
-  await page.evaluate(() => (window as unknown as {emitQuote:(b:string,a:string)=>void}).emitQuote('110','112'));
+  await page.evaluate(() => { const w = window as unknown as { liveQuote?: [string, string] }; w.liveQuote = ['110', '112']; });
   await expect(page.locator('tr').filter({hasText:'LONG'})).toContainText('111.00000');
-  await expect(page.locator('tr').filter({hasText:'LONG'})).toContainText('$1.05');
+  // v2 cost model: the fill slipped 5bps to 100.55025, so unrealised P&L is (111 - 100.55025) * 0.1 = $1.04, not the gross $1.05.
+  await expect(page.locator('tr').filter({hasText:'LONG'})).toContainText('$1.04');
 });
 
 test('sub-tick order is rejected and valid backup remains exportable', async ({page}) => {
