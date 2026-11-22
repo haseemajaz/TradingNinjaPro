@@ -147,6 +147,7 @@ export function ObjectTreePanel({
         <span className="text-xs font-semibold">Objects ({drawings.length})</span>
         <button
           type="button"
+          aria-label="Close object tree"
           onClick={onClose}
           className="p-1 rounded hover:bg-secondary text-muted-foreground"
         >

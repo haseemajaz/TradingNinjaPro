@@ -424,6 +424,7 @@ export function ChartToolbar({
         <div className="h-4 border-l border-border mx-1" />
         <button
           onClick={onToggleRightPanel}
+          aria-label="Toggle right panel"
           className="px-1.5 py-1 rounded hover:bg-secondary text-muted-foreground"
         >
           <Maximize2 className="h-3 w-3" />

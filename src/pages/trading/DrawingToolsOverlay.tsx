@@ -659,6 +659,7 @@ export function DrawingSettingsDialog({
           </span>
           <button
             type="button"
+            aria-label="Close drawing settings"
             onClick={onClose}
             className="p-1 rounded hover:bg-secondary text-muted-foreground"
           >

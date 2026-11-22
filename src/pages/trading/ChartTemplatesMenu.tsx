@@ -145,6 +145,7 @@ function AutosaveRow({ enabled, onToggle }: { enabled: boolean; onToggle: () => 
         type="button"
         role="switch"
         aria-checked={enabled}
+        aria-label="Autosave drawings and templates"
         onClick={onToggle}
         className={cn(
           "inline-flex h-4 w-8 shrink-0 cursor-pointer items-center rounded-full border-0 p-0 transition-colors",

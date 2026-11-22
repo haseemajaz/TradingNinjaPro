@@ -525,7 +525,7 @@ export function ChartSettingsDialog(props: ChartSettingsDialogProps) {
             <GripVertical className="h-3.5 w-3.5 text-muted-foreground/60" />
             <h2 className="text-sm font-semibold text-foreground">Chart Settings</h2>
           </div>
-          <button onClick={close} className="text-muted-foreground hover:text-foreground">
+          <button onClick={close} aria-label="Close chart settings" className="text-muted-foreground hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
         </div>

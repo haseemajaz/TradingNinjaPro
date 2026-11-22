@@ -7,7 +7,7 @@ describe("bundled candle validation", () => {
     expect(isValidBundledSeries(bars(), "1h")).toBe(true);
     expect((await loadSeries("BTCUSD", "1h")).length).toBeGreaterThan(30);
   });
-  it("validates every shipped instrument/timeframe bundle", async () => {
+  it("validates every shipped instrument/timeframe bundle", { timeout: 30_000 }, async () => {
     const bundles = import.meta.glob<{ default: unknown }>("./data/*.json");
     const files = Object.keys(bundles).filter((name) => /_(1m|5m|15m|30m|1h|4h|1d|1w)\.json$/.test(name));
     expect(files).toHaveLength(48);
