@@ -10,6 +10,19 @@
 
 ## Pre-0.3.0 development candidates
 
+### Unreleased — v42 candidate (22 November 2026 UTC)
+
+Implements bundles B ("Steady suite") and C ("Release hygiene") from the v42 improvement audit. Bundle A ("Prove it") remains the project's top item and still needs a Chromium approval or a git remote; bundle D (IndexedDB) remains sequenced after it. The audit also corrected the v40 record: the shipped terminal chunk is 301 KB, so v40's split saved −7%, not the −17% measured mid-release — chunk claims are now taken from final packaged builds only.
+
+- **The suite's flaky test is fixed (F2).** The all-bundles validation test (decode + validate + re-encode of all 48 demo series) ran at ~4.9 s against the 5 s default timeout and timed out in 2 of the 3 full runs before this release. It now carries an explicit 30 s timeout; a sweep found no other test within 20% of its limit. The full coverage run for this release passed first try.
+- **First smoke layer over the most-changed UI (F3).** Twelve behaviour tests (`src/__tests__/v42-smoke.test.tsx`) cover what was previously at ~0%: the chart history loader's load-more eligibility (left-edge, loading/exhausted, gap-window probing), the mobile order ticket (BUY/SELL placement, blocked-reason disabling, LIMIT input reveal, positions P&L rendering), the account bar, and the news overlay's impact popup. Overall coverage rose ~0.4 pt; the point is regression protection for the files that change most, not the number.
+- **Accessibility residue closed (F6).** The five icon-only buttons that had no accessible name (chart settings close, templates autosave switch, right-panel toggle, drawing settings close, object tree close) now carry `aria-label`s, guarded by the v42 regression test.
+- **Service-worker cache bounded (F5).** The asset cache is trimmed on activate to the newest 150 asset responses; hashed-name accumulation across deploys can no longer grow it without bound. Navigation stays network-first; the strategy is otherwise unchanged.
+- **Changelog consolidated (F4).** The thirteen stacked "Unreleased" candidate sections are grouped under this single parent heading, with the standing rule recorded at the top of the file: **0.3.0 is cut when the Playwright e2e suite first runs green.** The package version stays 0.2.0 until then, deliberately.
+- **Dependencies refreshed within ranges** (lockfile only): react-query 5.108, Radix slot/tooltip, Playwright 1.65, @types/react 19.3, testing-library patches. Deliberately untouched, each needing its own evaluation: lucide-react 1.x (icon renames possible across 100+ imports) and TypeScript 7.
+- Added `src/__tests__/v42-regression.test.ts` (4 tests). Playwright e2e is still not run (see the versioning rule above). This candidate is not deployed.
+
+
 
 ### Unreleased — v41 candidate (22 November 2026 UTC)
 
