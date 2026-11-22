@@ -51,3 +51,16 @@ describe("v44 ship-shape shell", () => {
     expect(config).toContain("on-first-retry");
   });
 });
+
+describe("v44 panel resilience", () => {
+  it("the dashboard's lazy panels render through LazyPanel (F5)", () => {
+    const dashboard = readProject("src/NinjaDashboard.tsx");
+    expect(dashboard).toContain("load={loadPerformance}");
+    expect(dashboard).toContain("load={loadBacktest}");
+    const boundary = readProject("src/components/PanelBoundary.tsx");
+    expect(boundary).toContain("Retry loading this panel");
+    // A fresh lazy() per attempt: React.lazy caches a rejected import, so
+    // retrying through the same lazy component could never succeed.
+    expect(boundary).toContain("useMemo(() => lazy(load), [load, attempt])");
+  });
+});

@@ -1,7 +1,8 @@
 import { snapshotNumber, snapshotPrice } from "./ninja-snapshot-format.ts";
 import { NinjaSnapshotInspector } from "./NinjaSnapshotInspector.tsx";
 import { NinjaChartPreferencesBackup } from "./NinjaChartPreferencesBackup.tsx";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LazyPanel } from "./components/PanelBoundary.tsx";
 import { ArrowUpRight, Download, LayoutGrid, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { MarketEmbed } from "./NinjaMarketChart.tsx";
 import { NinjaAlerts } from "./NinjaAlerts.tsx";
@@ -48,9 +49,12 @@ export function BackupControls({ session, state }: { session: LocalSession; stat
 // ── v35 code-splitting ─────────────────────────────────────────────────────
 // The backtest suite (eight analysis sub-panels) and the performance review
 // sit below the fold on the dashboard. They load as their own chunks while
-// the watchlists, scanner and alerts above them paint first.
-const NinjaPerformance = lazy(() => import("./NinjaPerformance.tsx").then((m) => ({ default: m.NinjaPerformance })));
-const NinjaBacktest = lazy(() => import("./NinjaBacktest.tsx").then((m) => ({ default: m.NinjaBacktest })));
+// the watchlists, scanner and alerts above them paint first. They render
+// through LazyPanel (v44 F5): a failed chunk import degrades that panel
+// with an in-place retry instead of replacing the whole dashboard via the
+// shell boundary.
+const loadPerformance = () => import("./NinjaPerformance.tsx").then((m) => ({ default: m.NinjaPerformance }));
+const loadBacktest = () => import("./NinjaBacktest.tsx").then((m) => ({ default: m.NinjaBacktest }));
 
 function PanelLoading({ label }: { label: string }) {
   return <section className="tnp-panel" role="status">{label}</section>;
@@ -210,8 +214,8 @@ export function NinjaDashboard({ session, state, dark, adapter, demo, health, ge
     <section className="tnp-panel" aria-labelledby="multi-title"><div className="tnp-section-heading"><div><span className="tnp-eyebrow">CONTEXT, SIDE BY SIDE</span><h2 id="multi-title">Multi-chart desk</h2></div><label>Chart layout<select value={w.chartCount} onChange={(e) => update({ ...w, chartCount: Number(e.target.value) as 1 | 2 | 4 })}><option value={1}>Single chart</option><option value={2}>Two charts</option><option value={4}>Four charts</option></select></label></div><p>Shared controls apply symbols and an initial timeframe to these TradingView embeds. Timeframe or cursor changes made inside a widget are not synchronized. Charts are display-only, separate from paper execution, and require external-content opt-in.</p><div className="tnp-inline-actions"><label className="tnp-checkbox"><input type="checkbox" checked={w.linkChartSymbols} onChange={(e) => update({ ...w, linkChartSymbols: e.target.checked, chartAssets: e.target.checked ? w.chartAssets.map(() => w.chartAssets[0]!) : w.chartAssets })} />Link chart symbol selectors</label><label>Apply timeframe to all<select value={w.chartInterval} onChange={(e) => update({ ...w, chartInterval: e.target.value as Workspace["chartInterval"] })}><option value="15">15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option><option value="D">1 day</option></select></label></div>
       <div className={`tnp-chart-grid tnp-charts-${w.chartCount}`}>{w.chartAssets.slice(0, w.chartCount).map((id, i) => { const a = ASSET_CATALOG.find((asset) => asset.id === id)!; return <section className="tnp-grid-chart" key={i}><label>Chart {i + 1}<select value={id} onChange={(e) => update({ ...w, chartAssets: w.chartAssets.map((old, j) => w.linkChartSymbols || j === i ? e.target.value : old) })}>{ASSET_CATALOG.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label><div className="tnp-chart-card"><MarketEmbed symbol={a.chart} dark={dark} interval={w.chartInterval} allowSymbolChange={!w.linkChartSymbols} /></div></section>; })}</div>
     </section>
-    <Suspense fallback={<PanelLoading label="Loading performance review…" />}><NinjaPerformance records={snapshot.closed} balance={snapshot.account.balance} workspace={w} onUpdate={update} /></Suspense>
-    <Suspense fallback={<PanelLoading label="Loading the backtest…" />}><NinjaBacktest plans={w.plans} adapter={adapter} demo={demo} /></Suspense>
+    <LazyPanel label="Performance review" loadingFallback={<PanelLoading label="Loading performance review…" />} load={loadPerformance} panelProps={{ records: snapshot.closed, balance: snapshot.account.balance, workspace: w, onUpdate: update }} />
+    <LazyPanel label="Backtest" loadingFallback={<PanelLoading label="Loading the backtest…" />} load={loadBacktest} panelProps={{ plans: w.plans, adapter, demo }} />
     <NinjaAlerts workspace={w} onUpdate={update} demo={demo} />
     <NinjaIndicatorAlerts workspace={w} onUpdate={update} demo={demo} statuses={indicatorStatuses} />
     <CryptoScanner adapter={adapter} demo={demo} onOpen={onOpen} settings={w.scanner} onSettings={(scanner) => update({ ...w, scanner })} />
