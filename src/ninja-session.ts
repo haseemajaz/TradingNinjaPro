@@ -2,6 +2,7 @@ import { z } from "zod";
 import * as engine from "./services/demo/engine.ts";
 import { DEMO_CHANNELS, subscribeChannel } from "./services/demo/bus.ts";
 import { safeStorage } from "./lib/safe-storage.ts";
+import { idbStorage } from "./lib/idb-storage.ts";
 import { defaultWorkspace, JOURNAL_SCHEMA, WorkspaceSchema, type Workspace } from "./ninja-workspace.ts";
 import type { OpenChartsAdapter } from "./adapter/types.ts";
 
@@ -42,6 +43,51 @@ export function parseBackup(input: unknown, mode: Mode) {
   return { ...backup, account };
 }
 export type LocalState = { status: "ready" | "memory-only" | "blocked" | "busy"; message: string; workspace: Workspace; savedAt: string | null };
+
+/**
+ * Which stored account record boot should use (v44, Bundle D). The account
+ * lives in two stores — IndexedDB (primary; no practical size ceiling) and
+ * localStorage (boot mirror / migration source) — and the copies can
+ * disagree after a partial write failure. The newest VALID record wins:
+ * `savedAtOf` returns the record's savedAt when its envelope is readable,
+ * null when it is not. A candidate whose savedAt is readable is still
+ * fully validated by parseBackup after the choice, so a corrupt-but-newest
+ * record blocks boot (never silently replaced by an older copy), exactly
+ * as a corrupt single-store record did before. "blocked" means at least
+ * one store held a record and none was readable at all.
+ */
+export type StoredRecordChoice =
+  | { kind: "record"; text: string; source: "indexeddb" | "local" }
+  | { kind: "blocked" }
+  | { kind: "none" };
+
+export function chooseStoredRecord(
+  idbText: string | null,
+  localText: string | null,
+  savedAtOf: (text: string) => string | null,
+): StoredRecordChoice {
+  const candidates = [
+    { source: "indexeddb" as const, text: idbText },
+    { source: "local" as const, text: localText },
+  ].filter((c): c is { source: "indexeddb" | "local"; text: string } => c.text !== null);
+  if (!candidates.length) return { kind: "none" };
+  let best: { text: string; source: "indexeddb" | "local"; savedAt: string } | null = null;
+  for (const candidate of candidates) {
+    const savedAt = savedAtOf(candidate.text);
+    if (savedAt && (!best || savedAt > best.savedAt)) best = { ...candidate, savedAt };
+  }
+  return best ? { kind: "record", text: best.text, source: best.source } : { kind: "blocked" };
+}
+
+/** The envelope's savedAt, without validating the account inside it. */
+function savedAtOfText(text: string): string | null {
+  try {
+    const parsed = JSON.parse(text) as { savedAt?: unknown };
+    return typeof parsed.savedAt === "string" ? parsed.savedAt : null;
+  } catch {
+    return null;
+  }
+}
 export type LocalSession = Awaited<ReturnType<typeof initializeSession>>;
 let sessionPromise: Promise<LocalSession> | undefined;
 export function startLocalSession(mode: Mode): Promise<LocalSession> {
@@ -54,6 +100,7 @@ function initializeSession(mode: Mode) {
   let savedAt: string | null = null;
   let locked = false;
   let importing = false;
+  let flushSeq = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let current: LocalState = { status: "ready", message: "Saved on this browser only", workspace, savedAt };
   const subscribers = new Set<() => void>();
@@ -69,8 +116,24 @@ function initializeSession(mode: Mode) {
       const next = parseBackup(bundle(), mode);
       const text = JSON.stringify(next);
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Local account is too large. Export a backup before resetting financial history.");
-      if (!safeStorage.setItem(key, text)) throw new Error("Browser storage is unavailable or full. Export a backup now; changes may not survive reload.");
-      savedAt = next.savedAt; update({ status: "ready", message: "Saved locally · this browser only" });
+      // Dual write (v44, Bundle D): IndexedDB is the primary store, the
+      // localStorage copy is the boot mirror. The save counts as durable
+      // when EITHER store accepts it — the failure this fixes is the
+      // account outgrowing localStorage's quota while IDB has room. Boot
+      // reconciles the copies by savedAt, so a stale mirror is harmless.
+      const idbWrite = idbStorage.set(key, text);
+      const seq = ++flushSeq;
+      if (safeStorage.setItem(key, text)) {
+        savedAt = next.savedAt; update({ status: "ready", message: "Saved locally · this browser only" });
+      } else {
+        void idbWrite.then((idbOk) => {
+          // A newer flush supersedes this verdict (and a blocked/busy
+          // transition owns the message now).
+          if (seq !== flushSeq || current.status === "blocked" || current.status === "busy") return;
+          if (idbOk) { savedAt = next.savedAt; update({ status: "ready", message: "Saved locally · this browser only" }); }
+          else update({ status: "memory-only", message: "Browser storage is unavailable or full. Export a backup now; changes may not survive reload." });
+        });
+      }
     } catch (error) { update({ status: "memory-only", message: error instanceof Error ? error.message : "Local save failed. Export a backup." }); }
   };
   const schedule = () => { if (!timer) timer = setTimeout(flush, 1000); };
@@ -133,15 +196,25 @@ function initializeSession(mode: Mode) {
       },
     }),
   };
-  const begin = () => {
-    const raw = safeStorage.getItem(key);
-    if (raw) {
+  const begin = async () => {
+    // IndexedDB is read first (it is the primary store), localStorage is
+    // the mirror/migration source; chooseStoredRecord reconciles them.
+    // idbStorage.get resolves null when IDB is unavailable, which reduces
+    // this to exactly the pre-v44 localStorage-only boot.
+    const choice = chooseStoredRecord(await idbStorage.get(key), safeStorage.getItem(key), savedAtOfText);
+    if (choice.kind === "record") {
       try {
-        if (raw.length > MAX_BACKUP_BYTES) throw new Error("Stored account exceeds the backup limit.");
-        const restored = parseBackup(JSON.parse(raw) as unknown, mode);
+        if (choice.text.length > MAX_BACKUP_BYTES) throw new Error("Stored account exceeds the backup limit.");
+        const restored = parseBackup(JSON.parse(choice.text) as unknown, mode);
         engine.restorePaperSnapshot(restored.account);
         workspace = restored.workspace; journal = restored.journal; savedAt = restored.savedAt;
+        // Migration: a record that only exists in localStorage is copied
+        // into IndexedDB so subsequent boots read the primary store.
+        if (choice.source === "local") void idbStorage.set(key, choice.text);
       } catch { update({ status: "blocked", message: "The saved account could not be validated. It has not been overwritten. Restore a valid backup or explicitly reset the account." }); return; }
+    } else if (choice.kind === "blocked") {
+      update({ status: "blocked", message: "The saved account could not be validated. It has not been overwritten. Restore a valid backup or explicitly reset the account." });
+      return;
     } else {
       // No saved account: this is a new account, so it starts on the current
       // (v2) execution model. Restored accounts keep the model they saved.
@@ -161,7 +234,10 @@ function initializeSession(mode: Mode) {
     }
     void navigator.locks.request(`TradingNinjaPro:${mode}`, { ifAvailable: true }, async (lock) => {
       if (!lock) { update({ status: "busy", message: "This practice account is open in another tab. Close that tab and reload here to avoid overwriting trades." }); resolve(api); return; }
-      locked = true; begin(); resolve(api);
+      // begin() completes before the session is handed out: consumers may
+      // trade (and therefore flush) as soon as startLocalSession resolves,
+      // and a flush must never race ahead of the restore.
+      locked = true; await begin(); resolve(api);
       // The browser releases the lock on navigation/tab close. One writer per mode.
       await new Promise<void>(() => {});
     }).catch(() => { update({ status: "memory-only", message: "Local account locking failed. This session is temporary; export a backup before leaving." }); resolve(api); });

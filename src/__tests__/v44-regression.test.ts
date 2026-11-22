@@ -52,6 +52,18 @@ describe("v44 ship-shape shell", () => {
   });
 });
 
+describe("v44 persistence (Bundle D)", () => {
+  it("the session boots from IndexedDB with localStorage as mirror (F4)", () => {
+    const session = readProject("src/ninja-session.ts");
+    expect(session).toContain("chooseStoredRecord");
+    expect(session).toContain("idbStorage.get(key)");
+    expect(session).toContain("await begin()");
+    const idb = readProject("src/lib/idb-storage.ts");
+    expect(idb).toContain('typeof indexedDB === "undefined"');
+    expect(idb).toContain("OPEN_TIMEOUT_MS");
+  });
+});
+
 describe("v44 panel resilience", () => {
   it("the dashboard's lazy panels render through LazyPanel (F5)", () => {
     const dashboard = readProject("src/NinjaDashboard.tsx");
