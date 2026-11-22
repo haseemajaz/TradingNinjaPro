@@ -6,6 +6,51 @@
 > release; per-release detail also lives in each package's UPDATE and
 > VERIFICATION documents. This release is not deployed.
 
+## Unreleased — v44 candidate
+
+### v44 — All of the v44 audit, in sequence (A → B → C → D)
+
+**A — Ship-shape shell.** The service worker now precaches the app's
+entry and view chunks at install from a build-emitted manifest
+(`dist/precache.json`, vite plugin; the per-symbol demo data bundles are
+excluded by their SYMBOL_TIMEFRAME naming and still runtime-cache). On a
+first visit the chunks used to race ahead of the worker's activation and
+were never cached, so an offline reload rendered a blank page; asset
+lookups also ignore `Vary` (the servers answer `Vary: Origin`, and
+install-time fetches carry different Origin headers than page module
+requests), and the activate trim now protects the precache list instead
+of evicting it oldest-first. Cache version bumped to `tnp-shell-v2`. A
+production smoke suite (`test:e2e:prod`, `vite preview`) covers the
+built artifact — service worker, offline first visit, release strings —
+and runs in CI after the dev suite. The dev e2e config gains a CI
+diagnostics profile (retries + trace on first retry, CI only), and
+pair-freshness emits until fresh like its sibling specs.
+
+**B — Panel resilience.** The dashboard's lazy panels (performance
+review, backtest) render through `LazyPanel` + `PanelBoundary`: a chunk
+that fails to load degrades that panel with an in-place retry — a fresh
+`lazy()` per attempt, since React.lazy caches a rejected import —
+instead of escalating to the shell boundary and replacing the whole
+dashboard.
+
+**C — Persistence (Bundle D).** IndexedDB is now the account's primary
+store (`src/lib/idb-storage.ts`: a never-throwing, feature-detected
+wrapper with a hung-open timeout). Boot reconciles the IDB record with
+the localStorage mirror by savedAt (`chooseStoredRecord`); a
+localStorage-only record migrates into IDB; a corrupt-but-newest record
+still blocks boot rather than being silently replaced. Saves dual-write
+and count as durable when either store accepts them, so an account that
+outgrows localStorage's quota keeps saving. Where IndexedDB is
+unavailable the behaviour is exactly the pre-v44 localStorage path.
+
+**D — Majors evaluation.** lucide-react 0.575 → **1.77** (no icon
+renames needed; first load 84% → 85% of budget). TypeScript 5.9 →
+**6.0.3**; TypeScript 7.0.2 was evaluated and deferred with evidence —
+it typechecks this tree clean (after removing the `baseUrl` option TS 7
+removes; paths resolve from the tsconfig), but typescript-eslint does
+not support TS 7.0 yet, so adopting it would break the lint gate. TS 7
+follows when typescript-eslint lands support.
+
 ## v0.3.0 (22 November 2026)
 
 ### v43 — Bundle A "Prove it": the e2e suite runs, and 0.3.0 is cut
