@@ -6,7 +6,7 @@
 > release; per-release detail also lives in each package's UPDATE and
 > VERIFICATION documents. This release is not deployed.
 
-## Unreleased — v44 candidate
+## Unreleased
 
 ### v44 — All of the v44 audit, in sequence (A → B → C → D)
 
