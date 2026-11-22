@@ -77,7 +77,11 @@ describe("v35 code-splitting structure", () => {
     const dashboard = readSource("../NinjaDashboard.tsx");
     expect(dashboard).not.toMatch(/^import .*NinjaBacktest\.tsx/m);
     expect(dashboard).not.toMatch(/^import .*NinjaPerformance\.tsx/m);
-    expect(dashboard).toContain('lazy(() => import("./NinjaBacktest.tsx")');
+    // v44: the panels load through LazyPanel import factories (so a failed
+    // chunk can be re-imported on retry); the laziness this guard exists
+    // for is unchanged — dynamic import, never a static one.
+    expect(dashboard).toContain('import("./NinjaBacktest.tsx")');
+    expect(dashboard).toContain('import("./NinjaPerformance.tsx")');
   });
 
   it("pair labels moved with the terminal chunk still alias USD to /USDT", () => {
