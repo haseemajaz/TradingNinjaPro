@@ -101,7 +101,7 @@ function NinjaApp({ session }: { session: LocalSession }) {
   // disconnect can land after the terminal's (re)connect and strand the
   // feed stopped for the rest of the session.
   useEffect(() => {
-    adapter.marketData.connect();
+    adapter.marketData.connect?.();
   }, [adapter]);
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 5000 } } }));
   useEffect(() => {

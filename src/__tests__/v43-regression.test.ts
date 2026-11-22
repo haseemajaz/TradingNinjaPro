@@ -18,10 +18,10 @@ const readProject = (rel: string) => readFileSync(join(here, "..", "..", rel), "
 describe("v43 prove it + 0.3.0", () => {
   it("the shell connects the session adapter's market data on mount", () => {
     const shell = readSrc("TradingNinjaPro.tsx");
-    expect(shell).toContain("adapter.marketData.connect()");
+    expect(shell).toContain("adapter.marketData.connect?.()");
     // No shell-side disconnect: the terminal's wsClient owns disconnect,
     // and a cleanup here can land after its (re)connect and stop the feed.
-    expect(shell).not.toContain("adapter.marketData.disconnect()");
+    expect(shell).not.toContain("adapter.marketData.disconnect");
   });
 
   it("the version is 0.3.0 in the package and the app strings", () => {
