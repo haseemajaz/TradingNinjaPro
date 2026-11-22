@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
 
 interface BoundaryProps {
   label: string;
@@ -70,9 +70,16 @@ interface LazyPanelProps<P extends object> {
  */
 export function LazyPanel<P extends object>({ label, loadingFallback, load, panelProps }: LazyPanelProps<P>) {
   const [attempt, setAttempt] = useState(0);
-  const Loaded = useMemo(() => lazy(load), [load, attempt]);
+  // The lazy component lives in state: created once per attempt (initial
+  // state, then in the retry handler) — never during render, and a fresh
+  // lazy() per attempt is what makes Retry actually re-import the chunk.
+  const [Loaded, setLoaded] = useState(() => lazy(load));
+  const retry = () => {
+    setLoaded(() => lazy(load));
+    setAttempt((a) => a + 1);
+  };
   return (
-    <PanelBoundary key={attempt} label={label} onRetry={() => setAttempt((a) => a + 1)}>
+    <PanelBoundary key={attempt} label={label} onRetry={retry}>
       <Suspense fallback={loadingFallback}>
         <Loaded {...panelProps} />
       </Suspense>

@@ -73,6 +73,7 @@ describe("v44 panel resilience", () => {
     expect(boundary).toContain("Retry loading this panel");
     // A fresh lazy() per attempt: React.lazy caches a rejected import, so
     // retrying through the same lazy component could never succeed.
-    expect(boundary).toContain("useMemo(() => lazy(load), [load, attempt])");
+    expect(boundary).toContain("useState(() => lazy(load))");
+    expect(boundary).toContain("setLoaded(() => lazy(load))");
   });
 });
