@@ -1,0 +1,53 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+/**
+ * v44 guards. Bundle A (audit F1/F2/F6):
+ * - the service worker precaches the build's entry/view chunks at install
+ *   (first-visit offline used to render a blank page);
+ * - the build emits the precache manifest, demo data bundles excluded;
+ * - a production smoke suite exists and is wired into npm + CI;
+ * - the dev e2e config carries a CI diagnostics profile.
+ */
+
+const here = dirname(fileURLToPath(import.meta.url));
+const readProject = (rel: string) => readFileSync(join(here, "..", "..", rel), "utf8");
+
+describe("v44 ship-shape shell", () => {
+  it("the service worker precaches from the build manifest (F1)", () => {
+    const sw = readProject("public/sw.js");
+    expect(sw).toContain("tnp-shell-v2");
+    expect(sw).toContain("precache.json");
+    expect(sw).toContain("precacheEntryAssets");
+    // The trim must never evict the precached shell (insertion order puts
+    // the precache first, so an unprotected oldest-first trim would eat it).
+    expect(sw).toContain("precacheUrls");
+    // Servers answer Vary: Origin; install-time fetches carry different
+    // Origin headers than page module requests, so asset lookups ignore it.
+    expect(sw).toContain("ignoreVary: true");
+  });
+
+  it("the build emits the precache manifest without demo data bundles", () => {
+    const config = readProject("vite.config.ts");
+    expect(config).toContain("tnp-precache-manifest");
+    expect(config).toContain("precache.json");
+    expect(config).toContain("[A-Z0-9]+_\\d+[mhdw]-");
+  });
+
+  it("the production smoke suite is wired into npm and CI (F2)", () => {
+    const prod = readProject("playwright.prod.config.ts");
+    expect(prod).toContain("vite preview");
+    expect(prod).toContain("./e2e-prod");
+    const pkg = JSON.parse(readProject("package.json")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["test:e2e:prod"]).toContain("playwright.prod.config");
+    expect(readProject(".github/workflows/ci.yml")).toContain("test:e2e:prod");
+  });
+
+  it("the dev e2e config has a CI diagnostics profile (F6)", () => {
+    const config = readProject("playwright.config.ts");
+    expect(config).toContain("process.env.CI ? 2 : 0");
+    expect(config).toContain("on-first-retry");
+  });
+});

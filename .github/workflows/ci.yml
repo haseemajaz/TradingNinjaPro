@@ -58,6 +58,12 @@ jobs:
       - name: Browser smoke tests
         run: npm run test:e2e
 
+      # The dev-server suite cannot see production-only behaviour (service
+      # worker, hashed chunks); the production smoke suite builds and serves
+      # the real artifact (v44 F2).
+      - name: Production smoke tests
+        run: npm run test:e2e:prod
+
       - name: Build
         run: npm run build
 

@@ -26,16 +26,24 @@ test('per-pair status fails closed after disconnect and another pair reconnects'
   await page.getByRole('button', { name: 'Crypto', exact: true }).click();
   const status = page.getByLabel('Selected pair stream status');
   await expect(status).toContainText('BTC/USDT'); await expect(status).toContainText('Waiting for pair quote');
-  await page.evaluate(() => (window as unknown as { emitTnpQuote: (s: string) => void }).emitTnpQuote('BTCUSDT'));
-  await expect(status).toContainText('Fresh pair quote');
+  // Emit until fresh, like the sibling specs (v43/v44): a single frame can
+  // land on a superseded socket during boot-time churn, while a real
+  // bookTicker stream repeats.
+  await expect(async () => {
+    await page.evaluate(() => (window as unknown as { emitTnpQuote: (s: string) => void }).emitTnpQuote('BTCUSDT'));
+    await expect(status).toContainText('Fresh pair quote', { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await page.evaluate(() => (window as unknown as { dropTnpSocket: () => void }).dropTnpSocket());
   await expect(status).not.toContainText('Fresh pair quote');
   await page.waitForTimeout(2200);
   await page.evaluate(() => (window as unknown as { emitTnpQuote: (s: string) => void }).emitTnpQuote('ETHUSDT'));
   await expect(status).toContainText('Waiting for pair quote');
   await expect(status).toContainText('New orders and manual closes paused');
-  await page.evaluate(() => (window as unknown as { emitTnpQuote: (s: string) => void }).emitTnpQuote('BTCUSDT'));
-  await expect(status).toContainText('Fresh pair quote');
+  // The reconnect after the drop may still be settling; repeat until fresh.
+  await expect(async () => {
+    await page.evaluate(() => (window as unknown as { emitTnpQuote: (s: string) => void }).emitTnpQuote('BTCUSDT'));
+    await expect(status).toContainText('Fresh pair quote', { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

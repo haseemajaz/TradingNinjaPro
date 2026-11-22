@@ -68,6 +68,7 @@
     "test:watch": "vitest",
     "prepublishOnly": "npm run typecheck && npm run lint -- --max-warnings=0 && npm run test && npm run build:lib && npm run check:package",
     "test:e2e": "playwright test",
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
     "test:coverage": "vitest run --coverage"
   },
   "peerDependencies": {

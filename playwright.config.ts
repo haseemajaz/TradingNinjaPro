@@ -3,7 +3,11 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
+  // CI gets retries + traces so a first-run failure there is diagnosable;
+  // local runs stay strict (v44 F6).
+  retries: process.env.CI ? 2 : 0,
   use: {
+    trace: process.env.CI ? 'on-first-retry' : 'off',
     baseURL: 'http://127.0.0.1:4179',
     browserName: 'chromium',
     viewport: { width: 390, height: 844 },

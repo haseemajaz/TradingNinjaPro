@@ -1,12 +1,49 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+
+// v44: emit dist/precache.json — the chunk list the service worker precaches
+// at install time (see public/sw.js). The list is the entry chunk's static
+// graph plus the first level of lazy view chunks (dashboard, terminal,
+// planner…) with their own static deps. The per-symbol demo data bundles
+// stay runtime-cached: they hang off the same entry chunk as dynamic
+// imports, so the graph cannot separate them from the view chunks — they
+// are excluded by their generated SYMBOL_TIMEFRAME naming convention
+// instead. Numerous, sizeable, and only needed once a symbol is opened.
+// The production smoke suite (e2e-prod) guards the outcome end to end.
+function precacheManifest(): Plugin {
+  return {
+    name: "tnp-precache-manifest",
+    generateBundle(_options, bundle) {
+      const chunks = new Map(
+        Object.entries(bundle).filter((entry): entry is [string, Extract<(typeof entry)[1], { type: "chunk" }>] => entry[1].type === "chunk"),
+      );
+      const entryChunk = [...chunks.values()].find((chunk) => chunk.isEntry);
+      if (!entryChunk) return;
+      const files = new Set<string>();
+      const addWithStatics = (fileName: string, depth: number): void => {
+        const chunk = chunks.get(fileName);
+        if (!chunk || files.has(fileName)) return;
+        files.add(fileName);
+        for (const css of chunk.viteMetadata?.importedCss ?? []) files.add(css);
+        for (const imp of chunk.imports) addWithStatics(imp, depth);
+        if (depth > 0) for (const dyn of chunk.dynamicImports) addWithStatics(dyn, depth - 1);
+      };
+      addWithStatics(entryChunk.fileName, 1);
+      const list = [...files]
+        .filter((f) => /\.(?:js|css)$/.test(f))
+        .filter((f) => !/^assets\/[A-Z0-9]+_\d+[mhdw]-/.test(f))
+        .sort();
+      this.emitFile({ type: "asset", fileName: "precache.json", source: JSON.stringify(list) });
+    },
+  };
+}
 
 export default defineConfig({
   // GitHub Pages serves a project site from /<repo>/, so the demo workflow sets
   // BASE_PATH. Local builds and self-hosting stay at the domain root.
   base: process.env.BASE_PATH ?? "/",
-  plugins: [react()],
+  plugins: [react(), precacheManifest()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
