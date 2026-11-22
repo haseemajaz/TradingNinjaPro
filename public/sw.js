@@ -11,6 +11,12 @@
 // Account data lives in localStorage, not here; this worker caches only the
 // static shell and bundles. Bump CACHE_VERSION on any change to this file's
 // strategy so old caches are dropped on activate.
+//
+// v42: the asset cache is also TRIMMED on activate. Hashed names mean a
+// changed file lands under a new URL, so without a bound every deploy's
+// superseded assets would accumulate in the cache forever; the trim keeps
+// the newest MAX_ASSET_ENTRIES asset responses (a single deploy ships
+// roughly 75) and deletes the rest, oldest first.
 
 const CACHE_VERSION = "tnp-shell-v1";
 const CORE = ["./", "./index.html", "./manifest.json", "./brand.svg"];
@@ -21,10 +27,19 @@ self.addEventListener("install", (event) => {
   );
 });
 
+const MAX_ASSET_ENTRIES = 150;
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
+      .then(() => caches.open(CACHE_VERSION))
+      .then(async (cache) => {
+        const requests = await cache.keys();
+        const assets = requests.filter((request) => new URL(request.url).pathname.includes("/assets/"));
+        const excess = assets.slice(0, Math.max(0, assets.length - MAX_ASSET_ENTRIES));
+        await Promise.all(excess.map((request) => cache.delete(request)));
+      })
       .then(() => self.clients.claim()),
   );
 });

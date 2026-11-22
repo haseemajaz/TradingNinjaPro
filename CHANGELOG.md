@@ -1,6 +1,17 @@
 # TradingNinjaPro v0.2.0
 
-## Unreleased — v41 candidate (22 November 2026 UTC)
+> **Versioning note (v42):** the sections below are the pre-0.3.0 development
+> candidates (v30–v42). They were stacked as thirteen separate "Unreleased"
+> headings; they are now grouped under one parent so the file reads as a
+> single road to the next release. **0.3.0 will be cut when the Playwright
+> e2e suite first runs green** (in CI or locally) — the version bump is the
+> verification milestone, not a date. Per-release detail also lives in each
+> package's UPDATE/VERIFICATION documents.
+
+## Pre-0.3.0 development candidates
+
+
+### Unreleased — v41 candidate (22 November 2026 UTC)
 
 Implements the visual bundle (F7) from the v40 improvement audit: the last raw-palette pockets join the design-token system.
 
@@ -11,7 +22,7 @@ Implements the visual bundle (F7) from the v40 improvement audit: the last raw-p
 - No behaviour changes: this is class-for-class restyling onto tokens whose dark values sit close to the old palette shades, plus the NewsOverlay prop removal. Playwright e2e is still not re-run (Chromium approval outstanding); token swaps are exactly the kind of change it exists to eyeball, so run `npm run test:e2e` or push before deploying. This candidate is not deployed.
 
 
-## Unreleased — v40 candidate (21 November 2026 UTC)
+### Unreleased — v40 candidate (21 November 2026 UTC)
 
 Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement audit. Bundle A ("Prove it" — first CI/e2e run) still needs a Chromium approval or a git remote; bundle D (IndexedDB) remains designed and sequenced after A.
 
@@ -22,7 +33,7 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Added `src/__tests__/v40-regression.test.ts` (6 tests). Playwright e2e is still not re-run (Chromium approval outstanding); the lazy-chunk splits and the boundary fallback are the kind of change it exists to check, so run `npm run test:e2e` or push before deploying. This candidate is not deployed.
 
 
-## Unreleased — v39 candidate (21 November 2026 UTC)
+### Unreleased — v39 candidate (21 November 2026 UTC)
 
 - Platform majors, all of them: **Vite 6 → 8.3** (Rolldown build; `@vitejs/plugin-react` 4 → 6; first load improved to 77–81% of budget), **Tailwind CSS 3 → 4.3**, **ESLint 9 → 10**, **Vitest 4 → 5**. TypeScript stays on 5.9, as previously decided.
 - Tailwind v4 was migrated **by hand** — the official `@tailwindcss/upgrade` tool aborts on this project ("Cannot apply unknown utility class `border-border`": it evaluates `global.css`'s `@apply` rules before the JS-config theme exists). The v3 config is now CSS: `@theme inline` in `global.css` maps every colour/radius/font/animation token onto the existing CSS variables, `dark` keeps its class strategy via `@custom-variant`, keyframes moved into the stylesheet, and content sources are pinned to the v3 set (`@source` + `source(none)`) so the library CSS doesn't grow by scanning examples/tests. Utility renames applied: `shadow-sm`→`shadow-xs`, bare `shadow`→`shadow-sm`, `blur-sm`→`blur-xs`, `outline-none`→`outline-hidden` (preserving the v3 transparent-outline semantics); a base rule restores the theme colour as the default border colour (v4's default is `currentColor`). The PostCSS pipeline now uses `@tailwindcss/postcss` (autoprefixer dropped — v4 prefixes itself); the `.opencharts` scoping is unchanged and the library build still verifies fully scoped. Library CSS grows 52.7 → 77.6 KB raw (v4 emits `@property` registrations and theme variables) but only ~12 KB gzip.
@@ -31,7 +42,7 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Added `src/__tests__/v39-regression.test.ts` (4 tests). Playwright e2e is still not re-run (Chromium approval outstanding) — v39's Tailwind migration is the most visual change since v35 and the e2e suite (incl. visual/responsive specs) should be run before deploying. This candidate is not deployed.
 
 
-## Unreleased — v38 candidate (21 November 2026 UTC)
+### Unreleased — v38 candidate (21 November 2026 UTC)
 
 - Chart Core: toggling dark/light no longer destroys and recreates the chart. The create effect now depends only on symbol and price precision; theme colours (layout, grid, crosshair, scale borders) are applied in place via `applyOptions`, so the visible range, drawings and scroll position survive a theme toggle. (Indicator series still rebuild inside their own hook, as before.)
 - `ChartPanel.tsx` decomposed from 2,177 lines to 1,262: history loading → `chart-history.ts`, real-time painting → `chart-realtime.ts`, trade overlays/markers → `chart-overlays.ts`, plugin construction → `chart-plugins-build.ts`, shared types → `chart-panel-types.ts`, HUD components → `ChartPanelHud.tsx`. Moves were verbatim (plus imports/exports); behaviour is unchanged and guarded by the full suite.
@@ -40,7 +51,7 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Added `src/__tests__/v38-regression.test.ts` (7 tests) covering the LC5 APIs, the creation-deps invariant, the decomposition, the breakpoint scale, the a11y rules, the text floor and the palette sourcing; `node-test-shims.d.ts` gained the fs surface it needs. Playwright e2e is still not re-run (Chromium approval outstanding); the responsive specs are the safety net for the breakpoint and text-floor changes and should be run before deploying. This candidate is not deployed.
 
 
-## Unreleased — v37 candidate (21 November 2026 UTC)
+### Unreleased — v37 candidate (21 November 2026 UTC)
 
 - Security headers ship with the build: a Content-Security-Policy in **Report-Only** mode plus enforced `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options`, delivered identically as `public/_headers` (Netlify/Cloudflare-style hosts) and `public/htaccess.txt` (Apache/20i; renamed to `.htaccess` or merged on the server — the build does not copy dotfiles). The policy was derived from the app's actual external surface (Binance REST/WS, TradingView embeds; fonts self-hosted). Rationale and the Report-Only → enforcing promotion checklist live in `docs/security-headers.md`; `DEPLOY_20I.md` gained a merge step. A regression test fails if the two files' policies drift.
 - Verification is now gated in CI: a new `npm audit --audit-level=high` step (the audit endpoint is unreachable from local sandboxes, so the gate lives where the network is real) and the test step runs with coverage. Coverage is measured for the first time — **30.5% statements / 29.6% branches / 27.6% functions / 30.0% lines overall; the paper engine is at 93.1 / 83.0 / 96.9 / 95.7** — with ratchet thresholds in `vitest.config.ts` just below those baselines (`@vitest/coverage-v8` added; `npm run test:coverage`). One pre-existing test (adapter composition) gained an explicit 20s timeout: it cold-imports the panel tree and timed out at 5s only under coverage instrumentation; no assertion changed.
@@ -50,7 +61,7 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Added `src/__tests__/v37-regression.test.ts` (7 tests). Playwright e2e is still not re-run — the Chromium download approval timed out again during this release; CI runs the suite on push. This candidate is not deployed.
 
 
-## Unreleased — v36 candidate (20 November 2026 UTC)
+### Unreleased — v36 candidate (20 November 2026 UTC)
 
 - Added the versioned paper-execution cost model designed in `TradingNinjaPro-v36-Execution-Cost-Design.md`, with the defaults the user approved on 2026-11-20: **10 bps commission and 5 bps adverse slippage per fill, 100× leverage for every asset class, funding reserved but not charged**. Market/limit/stop entry fills and market/take-profit exits slip adversely; stop-loss exits still fill at the triggering tick. Commission is charged to the balance per fill, recorded per closed record (entry share + exit) and per exit fill, and realised P&L is now net of both commissions. Margin uses the model's per-class leverage (100 everywhere, so margins are unchanged).
 - Migration is explicit, never silent: v1 snapshots stamp the v1 model (midpoint, zero commission), open positions are never re-priced, and v2 applies only after the new "Upgrade to v2 costs" action on the dashboard. New accounts and account resets start on v2. Snapshots are now format v2 carrying `executionModel`; v1 snapshots and backups still parse and restore.
@@ -58,21 +69,21 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Added `src/__tests__/v36-regression.test.ts` (11 tests). Also fixed a latent v35 verification gap: the v35 regression test's `node:` imports failed `npm run typecheck` on a clean install (no @types/node); minimal test-only Node declarations now live in `src/types/node-test-shims.d.ts` and typecheck passes with the tests included. This candidate is not deployed.
 
 
-## Unreleased — v35 candidate (19 November 2026 UTC)
+### Unreleased — v35 candidate (19 November 2026 UTC)
 
 - Split every top-level view into its own chunk: dashboard, planner, risk calculator, embedded market charts and the native terminal (moved to `NinjaNativeTerminal.tsx`) now load on first use via `React.lazy`; the terminal stays mounted after its first visit so chart state survives view switches. The dashboard's backtest suite and performance review are lazy chunks below the fold. Vendor code is split into `vendor-charts`, `vendor-query` and `vendor-ui` chunks. First-load payload fell from 1,203.5 KB raw / 341.6 KB gzip to 614.2 KB / 180.0 KB, and the bundle budget was tightened from 1,250/380 KB to 750/220 KB to lock the gain in.
 - Unified the design system: new `src/styles/tokens.css` is the single token source. The hosted shell's colours are now aliases of the shared tokens (terminal teal accent replaces the shell's separate blue; buy/sell match the terminal), chart colours in code come from `src/lib/palette.ts`, and Inter / JetBrains Mono are actually loaded (self-hosted via Fontsource) instead of only being named. Terminal muted-text contrast was raised in both themes (dark 48% → 63% lightness, light 47% → 38%). No layout or behaviour changes.
 - Added `src/__tests__/v35-regression.test.ts` (7 tests) guarding the palette/token consistency and the lazy-loading structure. This candidate is not deployed.
 
 
-## Unreleased — v34 candidate (18 November 2026 UTC)
+### Unreleased — v34 candidate (18 November 2026 UTC)
 
 - Reject immediately marketable paper limits whose protection is crossed at the actual midpoint, before creating an order.
 - Block drawing edits until a symbol load completes and wait for preceding local writes. Serialize journal mutations and reject invalid stored journal lists.
 - Add mobile position modification, confirmed full/partial closes, per-position freshness messaging, and access to dashboard in-session alerts.
 - Improve editor keyboard handling and field labeling; add focused regression tests. This is not a full visual or accessibility redesign and is not deployed.
 
-## Unreleased — v33 candidate (18 November 2026 UTC)
+### Unreleased — v33 candidate (18 November 2026 UTC)
 
 - Correct the position editor's symbol-specific midpoint, quote freshness, and immediate protection updates.
 - Expose mobile one-click state and bypass confirmation only for market orders. Add dialog focus, Escape, and tab handling and fix action-key propagation in tables.
@@ -80,7 +91,7 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Correct partial-close event P&L and use the observed midpoint for paper target-gap exits, including gapped stop entries. The backtest retains different bar-based gap assumptions.
 - Added unit and mocked-browser regressions; no live-provider or deployment verification is claimed.
 
-## Unreleased — v32 candidate (18 November 2026 UTC)
+### Unreleased — v32 candidate (18 November 2026 UTC)
 
 - Validate pending order prices after tick rounding; reject invalid changes before any order mutation or events.
 - Apply pending-order edits atomically, route stop edits to the correct field, and validate a changed stop against the latest engine market. No-change edits no longer claim an update.
@@ -127,17 +138,17 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Added a responsive pre-run strategy preview and clear fixed-quantity disclosure.
 - Prevent stale backtest requests and results from surviving relevant plan or source changes; add stop-waiting, keyboard focus restoration and lifecycle/browser tests. Stopping does not abort the provider request.
 
-## Unreleased — v22 handoff (16 November 2026)
+### Unreleased — v22 handoff (16 November 2026)
 
 - Added an opt-in intrabar exit-order sensitivity replay and responsive comparison; original result export formats remain unchanged.
 - Reject unrepresentable trade levels; updated compatible development dependencies and regression coverage.
 
-## Unreleased — v21 handoff (16 November 2026)
+### Unreleased — v21 handoff (16 November 2026)
 
 - Added a separate chronological period-comparison report with both simulation results, boundaries, captured OHLCV and model assumptions.
 - Added responsive download controls, privacy disclosures, a local report-consistency checker, and replay, data-minimization and browser tests; original report formats and execution rules are unchanged.
 
-## Unreleased — v20 handoff (16 November 2026)
+### Unreleased — v20 handoff (16 November 2026)
 
 - Added a descriptive winning-close concentration review and arithmetic removal check, with no change to execution or export schemas.
 - Added responsive backtest section links and no-trade handling, plus unit and browser verification.
