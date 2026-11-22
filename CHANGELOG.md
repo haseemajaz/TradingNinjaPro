@@ -1,14 +1,56 @@
-# TradingNinjaPro v0.2.0
+# TradingNinjaPro v0.3.0
 
-> **Versioning note (v42):** the sections below are the pre-0.3.0 development
-> candidates (v30–v42). They were stacked as thirteen separate "Unreleased"
-> headings; they are now grouped under one parent so the file reads as a
-> single road to the next release. **0.3.0 will be cut when the Playwright
-> e2e suite first runs green** (in CI or locally) — the version bump is the
-> verification milestone, not a date. Per-release detail also lives in each
-> package's UPDATE/VERIFICATION documents.
+> **Versioning note:** 0.3.0 was cut on 22 November 2026, the day the
+> Playwright e2e suite first ran green (26/26 locally) — the standing rule
+> adopted in v42. The v30–v43 candidate sections below are the road to this
+> release; per-release detail also lives in each package's UPDATE and
+> VERIFICATION documents. This release is not deployed.
 
-## Pre-0.3.0 development candidates
+## v0.3.0 (22 November 2026)
+
+### v43 — Bundle A "Prove it": the e2e suite runs, and 0.3.0 is cut
+
+The verification debt carried since the v40 audit (F1, P0) is closed on the
+local axis: with Chromium approved, the 16-spec Playwright suite ran end to
+end for the first time. The first full run passed 17/26; triage found one
+real app bug and a suite of spec rot — the specs predated the v35 lazy
+views, the v36 execution-cost model and the v41 token conversion. Final
+state: **26 passed, 0 failed**, alongside the full unit suite. Still not
+run: CI (the repo has no git remote) and `npm audit` (the sandbox registry
+answers 403); both remain open after this release.
+
+- **App fix — market data is a session concern, not a terminal concern.**
+  The session adapter was only connected when the terminal view mounted
+  (its wsClient bridge), so a dashboard-only session received no ticks:
+  price alerts could never fire and the header's stream health never
+  resolved, despite the alerts panel promising evaluation "on other
+  workspace screens". The shell now connects the adapter on mount (both
+  adapters' connect is idempotent). There is deliberately no disconnect
+  cleanup: the terminal's wsClient owns disconnect on unmount, and a shell
+  cleanup disconnect can land after the terminal's (re)connect and strand
+  the feed stopped for the rest of the session.
+- **Spec repairs, by cause.** (i) *Stream modelling* — specs emitted one
+  frame at whichever mock socket was current after boot-time socket churn,
+  and a single frame ages past the app's 20 s freshness window mid-test;
+  they now emit until the app registers freshness, and paper-correctness
+  keeps a 1 s repeating stream (`window.liveQuote`), the way a real
+  bookTicker behaves. (ii) *v41 tokens* — the paused-orders assertion keyed
+  on `p.text-amber-300`; it now keys on the message text. (iii) *v36 costs*
+  — the risk-calculator scenario pins the fee/slippage/leverage inputs its
+  arithmetic was written against (the dialog now seeds them from the
+  account's v2 model; the cost machinery stays covered by the fee step and
+  the ninja-risk unit tests), and the midpoint test expects the net $1.04
+  unrealised P&L (the fill slipped 5 bps to 100.55025), not the gross $1.05.
+  (iv) *Lazy views* — the RSI offline test waits for the dashboard and
+  network idle before going offline; a pending chunk import otherwise
+  fails into the shell error boundary, which is that boundary working as
+  designed. (v) Four long tests carry explicit 120 s timeouts — the v42 F2
+  lesson applied to e2e.
+- **Version 0.3.0.** `package.json` and the in-app version strings
+  (dashboard eyebrow, market-bar badge, footer) move from 0.2 to 0.3, and
+  the thirteen candidate sections below stand as this release's contents.
+- Added `src/__tests__/v43-regression.test.ts`, guarding the shell-level
+  connect and the 0.3.0 markers.
 
 ### Unreleased — v42 candidate (22 November 2026 UTC)
 
