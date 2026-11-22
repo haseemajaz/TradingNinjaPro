@@ -92,6 +92,17 @@ function NinjaApp({ session }: { session: LocalSession }) {
   const [adapter] = useState(() => session.wrapAdapter(live?.adapter ?? createDemoAdapter()));
   usePriceAlerts(session, adapter);
   const indicatorStatuses = useIndicatorAlerts(session, adapter);
+  // Market data belongs to the app session, not to the terminal view: price
+  // alerts promise evaluation "on other workspace screens", and the header
+  // shows stream health on every view. Connect the adapter when the shell
+  // mounts (both adapters' connect is idempotent, so the terminal's own
+  // connect stays a no-op). Deliberately no disconnect cleanup: the
+  // terminal's wsClient owns disconnect on unmount, and a shell cleanup
+  // disconnect can land after the terminal's (re)connect and strand the
+  // feed stopped for the rest of the session.
+  useEffect(() => {
+    adapter.marketData.connect();
+  }, [adapter]);
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 5000 } } }));
   useEffect(() => {
     if (!live) return;
