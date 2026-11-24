@@ -35,6 +35,41 @@ export function StoragePersistence({ session }: { session: LocalSession }) {
       : ""}{info.usage !== null ? ` Site data for this app currently uses about ${size(info.usage)}${info.quota ? ` of ${size(info.quota)} available` : ""}.` : ""}</p>;
 }
 
+// The busy tab's read-only mirror (v45 F8): instead of a dead end, the
+// second tab can look at the account the owner tab is holding — balance,
+// positions, plans — read straight from storage. It cannot trade, edit
+// or save; a banner says so, and Refresh re-reads the owner's latest save.
+export function ReadOnlyMirror({ session }: { session: LocalSession }) {
+  const [open, setOpen] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  const [peek, setPeek] = useState<Awaited<ReturnType<LocalSession["peekAccount"]>>>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    void session.peekAccount().then((next) => { if (live) { setPeek(next); setLoaded(true); } });
+    return () => { live = false; };
+  }, [open, nonce, session]);
+  if (!open) return <button onClick={() => setOpen(true)}>View a read-only copy of the account</button>;
+  const money = (n: number) => n.toLocaleString(undefined, { style: "currency", currency: "USD" });
+  return <div className="tnp-mirror">
+    <p role="status"><strong>Read-only copy</strong>{peek ? ` — as saved ${new Date(peek.savedAt).toLocaleString()}` : ""}. This tab cannot trade or save while the account is open in another tab.</p>
+    <button onClick={() => { setLoaded(false); setNonce((n) => n + 1); }}>Refresh the copy</button>
+    {!loaded ? <p role="status">Reading the saved account…</p> : !peek ? <p role="status">No readable saved account was found in this browser.</p> : <>
+      <dl className="tnp-mirror-summary">
+        <div><dt>Balance</dt><dd>{money(peek.balance)}</dd></div>
+        <div><dt>Open positions</dt><dd>{peek.positions.length}</dd></div>
+        <div><dt>Order records</dt><dd>{peek.orders}</dd></div>
+        <div><dt>Closed trades</dt><dd>{peek.closed}</dd></div>
+        <div><dt>Journal entries</dt><dd>{peek.journal}</dd></div>
+        <div><dt>Price & RSI alerts</dt><dd>{peek.alerts}</dd></div>
+      </dl>
+      {peek.positions.length > 0 && <div className="tnp-table-scroll" tabIndex={0}><table className="tnp-table"><caption>Open positions (read-only)</caption><thead><tr><th>Symbol</th><th>Side</th><th>Quantity</th><th>Entry</th><th>Unrealised</th></tr></thead><tbody>{peek.positions.map((p, i) => <tr key={i}><td>{p.symbol}</td><td>{p.side}</td><td>{p.quantity}</td><td>{p.entryPrice}</td><td>{money(p.unrealizedPnl)}</td></tr>)}</tbody></table></div>}
+      {peek.plans.length > 0 && <><h3>Saved plans</h3><ul>{peek.plans.map((p, i) => <li key={i}>{p.name} — {p.asset} · {p.side} · {p.timeframe}</li>)}</ul></>}
+    </>}
+  </div>;
+}
+
 export function BackupControls({ session, state }: { session: LocalSession; state: LocalState }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");

@@ -171,6 +171,29 @@ function initializeSession(mode: Mode) {
         return { persisted, usage: estimate?.usage ?? null, quota: estimate?.quota ?? null };
       } catch { return { persisted: null, usage: null, quota: null }; }
     },
+    // A read-only look at the stored account for a tab that does NOT own
+    // it (v45 F8 — the busy tab's mirror). Reconciles the two stores
+    // exactly like boot, but never writes and never locks. Returns null
+    // when there is nothing valid to show — including a record boot
+    // itself would block on: the mirror must not dress a corrupt record
+    // up as an account.
+    peekAccount: async () => {
+      const choice = chooseStoredRecord(await idbStorage.get(key), safeStorage.getItem(key), savedAtOfText);
+      if (choice.kind !== "record") return null;
+      try {
+        const data = parseBackup(JSON.parse(choice.text) as unknown, mode);
+        return {
+          savedAt: data.savedAt,
+          balance: data.account.account.balance,
+          positions: data.account.positions.map((p) => ({ symbol: p.symbolName, side: p.side, quantity: p.quantity, entryPrice: p.entryPrice, unrealizedPnl: p.unrealizedPnl })),
+          orders: data.account.orders.length,
+          closed: data.account.closed.length,
+          journal: data.journal.length,
+          plans: data.workspace.plans.map((p) => ({ name: p.name, asset: p.asset, side: p.side, timeframe: p.timeframe })),
+          alerts: data.workspace.alerts.length + data.workspace.indicatorAlerts.length,
+        };
+      } catch { return null; }
+    },
     inspectBackup: (text: string) => {
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 4 MB limit.");
       const data = parseBackup(JSON.parse(text) as unknown, mode);

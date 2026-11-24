@@ -43,3 +43,20 @@ describe("v45 precache diet (bundle C)", () => {
     expect(script).toContain("Service-worker precache");
   });
 });
+
+describe("v45 read-only mirror (bundle D)", () => {
+  it("the session exposes a lock-free peek that reconciles like boot (F8)", () => {
+    const session = read("..", "ninja-session.ts");
+    expect(session).toContain("peekAccount");
+    expect(session).toContain('choice.kind !== "record"');
+  });
+
+  it("the shell offers the mirror only in the busy state (F8)", () => {
+    const shell = read("..", "TradingNinjaPro.tsx");
+    expect(shell).toContain('state.status === "busy" &&');
+    expect(shell).toContain("ReadOnlyMirror");
+    const dashboard = read("..", "NinjaDashboard.tsx");
+    expect(dashboard).toContain("Read-only copy");
+    expect(dashboard).toContain("session.peekAccount()");
+  });
+});

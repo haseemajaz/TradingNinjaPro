@@ -17,6 +17,13 @@ test('a second tab gets the busy state, then takes over once the owner closes', 
   await expect(second.getByRole('heading', { name: 'Local account unavailable' })).toBeVisible({ timeout: 20_000 });
   await expect(second.getByText(/open in another tab/)).toBeVisible();
 
+  // The busy tab is not a dead end (v45 F8): its read-only mirror reads
+  // the owner's saved account straight from storage — the fresh account
+  // shows its $100,000 balance — without holding the lock or writing.
+  await second.getByRole('button', { name: 'View a read-only copy of the account' }).click();
+  await expect(second.getByText(/Read-only copy/)).toBeVisible({ timeout: 15_000 });
+  await expect(second.getByText('$100,000.00')).toBeVisible();
+
   // Once the owner is gone the lock is free; a reload here must boot the
   // account normally instead of staying busy forever.
   await owner.close();
