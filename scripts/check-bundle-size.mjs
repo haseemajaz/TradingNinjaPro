@@ -80,6 +80,21 @@ console.log(
     `${((gzip / KB / BUDGET.gzipKB) * 100).toFixed(0)}%)`,
 );
 
+// The service worker's install-time precache is a real first-visit cost
+// too (v45 F3): report it alongside the budget so it can never grow
+// invisibly. Informational only — the budget above governs first load;
+// the precache is scoped deliberately in vite.config.ts.
+const precacheFile = join(DIST, "precache.json");
+if (existsSync(precacheFile)) {
+  const list = JSON.parse(readFileSync(precacheFile, "utf8"));
+  let precacheBytes = 0;
+  for (const ref of list) {
+    const file = join(DIST, ref);
+    if (existsSync(file)) precacheBytes += readFileSync(file).length;
+  }
+  console.log(`Service-worker precache: ${list.length} files, ${fmt(precacheBytes)} total (informational)`);
+}
+
 const failures = [];
 if (raw / KB > BUDGET.rawKB) failures.push(`raw ${fmt(raw)} exceeds ${BUDGET.rawKB} KB`);
 if (gzip / KB > BUDGET.gzipKB) failures.push(`gzip ${fmt(gzip)} exceeds ${BUDGET.gzipKB} KB`);

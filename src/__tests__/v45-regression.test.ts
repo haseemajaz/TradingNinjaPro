@@ -30,3 +30,16 @@ describe("v45 durable home + docs (bundles A)", () => {
     expect(review).toContain("IndexedDB");
   });
 });
+
+describe("v45 precache diet (bundle C)", () => {
+  it("the precache manifest scopes lazy views to the dashboard (F3)", () => {
+    const config = read("..", "..", "vite.config.ts");
+    expect(config).toContain("/NinjaDashboard/.test(dyn)");
+  });
+
+  it("check:size reports the precache total (F3)", () => {
+    const script = read("..", "..", "scripts", "check-bundle-size.mjs");
+    expect(script).toContain("precache.json");
+    expect(script).toContain("Service-worker precache");
+  });
+});

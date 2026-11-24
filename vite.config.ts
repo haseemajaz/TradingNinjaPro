@@ -4,12 +4,19 @@ import path from "path";
 
 // v44: emit dist/precache.json — the chunk list the service worker precaches
 // at install time (see public/sw.js). The list is the entry chunk's static
-// graph plus the first level of lazy view chunks (dashboard, terminal,
-// planner…) with their own static deps. The per-symbol demo data bundles
-// stay runtime-cached: they hang off the same entry chunk as dynamic
-// imports, so the graph cannot separate them from the view chunks — they
-// are excluded by their generated SYMBOL_TIMEFRAME naming convention
-// instead. Numerous, sizeable, and only needed once a symbol is opened.
+// graph plus the first level of lazy view chunks with their own static deps.
+// The per-symbol demo data bundles stay runtime-cached: they hang off the
+// same entry chunk as dynamic imports, so the graph cannot separate them
+// from the view chunks — they are excluded by their generated
+// SYMBOL_TIMEFRAME naming convention instead. Numerous, sizeable, and only
+// needed once a symbol is opened.
+// v45 (F3): the precache is scoped to the shell + dashboard path — the
+// dashboard is the landing view, so it is the one lazy chunk precached.
+// The other views (terminal, planner, research…) runtime-cache on first
+// open like the data bundles: a first visit no longer downloads ~470 KB
+// of terminal and chart code for users who never open it, and an offline
+// first open of those views degrades to the shell's designed messaging.
+// check:size reports the precache total so the number stays visible.
 // The production smoke suite (e2e-prod) guards the outcome end to end.
 function precacheManifest(): Plugin {
   return {
@@ -27,7 +34,10 @@ function precacheManifest(): Plugin {
         files.add(fileName);
         for (const css of chunk.viteMetadata?.importedCss ?? []) files.add(css);
         for (const imp of chunk.imports) addWithStatics(imp, depth);
-        if (depth > 0) for (const dyn of chunk.dynamicImports) addWithStatics(dyn, depth - 1);
+        if (depth > 0) for (const dyn of chunk.dynamicImports) {
+          // v45: only the dashboard view is precached (see header comment).
+          if (/NinjaDashboard/.test(dyn)) addWithStatics(dyn, depth - 1);
+        }
       };
       addWithStatics(entryChunk.fileName, 1);
       const list = [...files]
