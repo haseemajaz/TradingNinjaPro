@@ -156,6 +156,21 @@ function initializeSession(mode: Mode) {
       }
       return { bytes: safeStorage.getItem(key)?.length ?? 0, otherBytes, limit: MAX_BACKUP_BYTES };
     },
+    // The browser's view of this origin's storage (v45 F1): whether it has
+    // agreed not to evict the data automatically, and how much the origin
+    // uses against its quota. Every field is null when the browser cannot
+    // say — the dashboard shows what it can and stays silent otherwise.
+    storageInfo: async (): Promise<{ persisted: boolean | null; usage: number | null; quota: number | null }> => {
+      try {
+        const storage = navigator.storage;
+        if (!storage) return { persisted: null, usage: null, quota: null };
+        const [persisted, estimate] = await Promise.all([
+          storage.persisted ? storage.persisted().catch(() => null) : Promise.resolve(null),
+          storage.estimate ? storage.estimate().catch(() => null) : Promise.resolve(null),
+        ]);
+        return { persisted, usage: estimate?.usage ?? null, quota: estimate?.quota ?? null };
+      } catch { return { persisted: null, usage: null, quota: null }; }
+    },
     inspectBackup: (text: string) => {
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 4 MB limit.");
       const data = parseBackup(JSON.parse(text) as unknown, mode);
@@ -247,7 +262,14 @@ function initializeSession(mode: Mode) {
       // begin() completes before the session is handed out: consumers may
       // trade (and therefore flush) as soon as startLocalSession resolves,
       // and a flush must never race ahead of the restore.
-      locked = true; await begin(); resolve(api);
+      locked = true; await begin();
+      // v45 (F1): ask the browser to exempt this origin's storage from
+      // automatic eviction. IndexedDB is the account's home now, and
+      // browsers may clear non-persisted site data without asking (Safari
+      // ITP after days away; Chrome under storage pressure). Best-effort:
+      // the browser decides, and the request never blocks the session.
+      try { const request = navigator.storage?.persist?.(); if (request) void request.catch(() => undefined); } catch { /* unsupported */ }
+      resolve(api);
       // The browser releases the lock on navigation/tab close. One writer per mode.
       await new Promise<void>(() => {});
     }).catch(() => { update({ status: "memory-only", message: "Local account locking failed. This session is temporary; export a backup before leaving." }); resolve(api); });

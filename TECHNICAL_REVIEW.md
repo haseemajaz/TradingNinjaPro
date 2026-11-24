@@ -4,6 +4,8 @@
 
 > This is the inherited v30 review. The v31 candidate addresses selected order-ticket and mobile issues; see `V31-UPDATE.md`. Other findings remain open unless stated there.
 
+> Storage note (v44–v45, current): the account's primary store is IndexedDB, with localStorage as mirror and migration source; the app requests persistent storage from the browser and reports the outcome in the dashboard's Local account panel. Older passages below that describe localStorage as the account's store predate this and are superseded on that point.
+
 
 
 ## 17 November 2026 — indicator initialization sensitivity and short replay (v30)

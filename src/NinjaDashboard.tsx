@@ -20,6 +20,21 @@ import * as engine from "./services/demo/engine.ts";
 import { DEMO_CHANNELS, subscribeChannel } from "./services/demo/bus.ts";
 import { quoteIsFresh, type FeedHealth, type SymbolFeedStatus } from "./ninja-live.ts";
 
+// Whether the browser has agreed to protect this origin's storage from
+// automatic eviction, and how much the origin uses (v45 F1). Silent when
+// the browser cannot report either — no alarming placeholder, no guess.
+export function StoragePersistence({ session }: { session: LocalSession }) {
+  const [info, setInfo] = useState<{ persisted: boolean | null; usage: number | null; quota: number | null } | null>(null);
+  useEffect(() => { let live = true; void session.storageInfo().then((next) => { if (live) setInfo(next); }); return () => { live = false; }; }, [session]);
+  if (!info || (info.persisted === null && info.usage === null)) return null;
+  const size = (n: number) => n >= 1_000_000_000 ? `${(n / 1_000_000_000).toFixed(1)} GB` : `${(n / 1_000_000).toFixed(1)} MB`;
+  return <p role="status">{info.persisted === true
+    ? "Browser storage is persistent: this browser has agreed not to clear the local account automatically."
+    : info.persisted === false
+      ? "Browser storage is not persistent: this browser may clear the local account after a period away. Export a backup regularly; bookmarking or installing the app helps the browser keep it."
+      : ""}{info.usage !== null ? ` Site data for this app currently uses about ${size(info.usage)}${info.quota ? ` of ${size(info.quota)} available` : ""}.` : ""}</p>;
+}
+
 export function BackupControls({ session, state }: { session: LocalSession; state: LocalState }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
@@ -219,7 +234,7 @@ export function NinjaDashboard({ session, state, dark, adapter, demo, health, ge
     <NinjaAlerts workspace={w} onUpdate={update} demo={demo} />
     <NinjaIndicatorAlerts workspace={w} onUpdate={update} demo={demo} statuses={indicatorStatuses} />
     <CryptoScanner adapter={adapter} demo={demo} onOpen={onOpen} settings={w.scanner} onSettings={(scanner) => update({ ...w, scanner })} />
-    <section className="tnp-panel"><div className="tnp-section-heading"><div><span className="tnp-eyebrow">YOUR DATA, YOUR DEVICE</span><h2 id="backup-title">Local account & backups</h2></div><LayoutGrid size={24} /></div><p role="status">{state.message}{state.savedAt ? ` · last saved ${new Date(state.savedAt).toLocaleTimeString()}` : ""}. Live and historical-demo accounts are separate. Clearing site data removes local saves. Browser-origin changes do not migrate data: export before moving from this preview to 20i.</p><BackupControls session={session} state={state} /><NinjaDrawingBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaTemplateBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaChartPreferencesBackup session={session} state={state} mode={demo ? "demo" : "live"} /></section>
+    <section className="tnp-panel"><div className="tnp-section-heading"><div><span className="tnp-eyebrow">YOUR DATA, YOUR DEVICE</span><h2 id="backup-title">Local account & backups</h2></div><LayoutGrid size={24} /></div><p role="status">{state.message}{state.savedAt ? ` · last saved ${new Date(state.savedAt).toLocaleTimeString()}` : ""}. Live and historical-demo accounts are separate. Clearing site data removes local saves. Browser-origin changes do not migrate data: export before moving from this preview to 20i.</p><StoragePersistence session={session} /><BackupControls session={session} state={state} /><NinjaDrawingBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaTemplateBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaChartPreferencesBackup session={session} state={state} mode={demo ? "demo" : "live"} /></section>
   </div>;
 }
 function XIcon() { return <span aria-hidden="true">×</span>; }
