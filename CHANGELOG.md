@@ -8,6 +8,31 @@
 
 ## Unreleased
 
+### v45 — All of the v45 audit, in sequence (A → B → C → D)
+
+**A — Durable home.** The session now asks the browser to treat this
+origin's storage as persistent once it owns the account, and the
+dashboard's Local account panel reports the browser's answer plus the
+origin's storage usage — browsers may clear non-persistent site data
+after a period away, and that risk is now visible instead of silent.
+Docs describe the IndexedDB storage model and the production smoke
+suite.
+
+**B — Guard the gates.** The session's two safety gates have browser
+tests: a second tab gets the busy state and takes over once the owner
+tab closes, and a corrupt stored record blocks boot with the recovery
+state instead of being silently replaced.
+
+**C — Precache diet.** The service worker precache is scoped to the
+shell + dashboard path (1,214 KB → 704 KB); the terminal, planner and
+other views runtime-cache on first open. `check:size` reports the
+precache total alongside the first-load budget.
+
+**D — Read-only mirror.** A second tab is no longer a dead end: it can
+view a read-only copy of the account (balance, positions, plans,
+counts, as-saved time, refresh) read straight from storage — no lock,
+no writes, and a corrupt record is never dressed up as an account.
+
 ### v44 — All of the v44 audit, in sequence (A → B → C → D)
 
 **A — Ship-shape shell.** The service worker now precaches the app's
