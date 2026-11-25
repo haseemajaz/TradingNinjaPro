@@ -8,9 +8,13 @@
 //   - Content-hashed build assets (/assets/*) are CACHE-FIRST: their names
 //     change when their content does, so a cached copy can never go stale.
 //   - Cross-origin requests (Binance, TradingView) are never intercepted.
-// Account data lives in localStorage, not here; this worker caches only the
-// static shell and bundles. Bump CACHE_VERSION on any change to this file's
-// strategy so old caches are dropped on activate.
+// Account data lives in IndexedDB (localStorage mirror), not here; this
+// worker caches only the static shell and bundles. Bump CACHE_VERSION on
+// any change to this file's strategy so old caches are dropped on
+// activate — and whenever the precache SCOPE changes in vite.config.ts,
+// even if this file's logic does not: browsers only reinstall the worker
+// when this file itself changes (v46 F5; v45's scope change shipped
+// without a bump and relied on the trim to self-heal).
 //
 // v42: the asset cache is also TRIMMED on activate. Hashed names mean a
 // changed file lands under a new URL, so without a bound every deploy's
@@ -26,7 +30,7 @@
 // rendered a blank page. Precaching closes that first-visit gap; deeper
 // chunks (per-symbol demo data) still cache at runtime on first use.
 
-const CACHE_VERSION = "tnp-shell-v2";
+const CACHE_VERSION = "tnp-shell-v3";
 const CORE = ["./", "./index.html", "./manifest.json", "./brand.svg"];
 
 // Best-effort per URL: one bad entry must not sink the whole precache.

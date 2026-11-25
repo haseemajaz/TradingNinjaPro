@@ -98,6 +98,11 @@ function initializeSession(mode: Mode) {
   let workspace = defaultWorkspace();
   let journal: z.infer<typeof JOURNAL_SCHEMA> = [];
   let savedAt: string | null = null;
+  // Length of the account record as last restored or saved (v46 F4):
+  // the storage gauge reports this — the record's size in its primary
+  // store — instead of re-reading the localStorage mirror, which may be
+  // stale or absent in exactly the scenario dual-write makes survivable.
+  let storedBytes = 0;
   let locked = false;
   let importing = false;
   let flushSeq = 0;
@@ -115,6 +120,7 @@ function initializeSession(mode: Mode) {
     try {
       const next = parseBackup(bundle(), mode);
       const text = JSON.stringify(next);
+      storedBytes = text.length;
       if (text.length > MAX_BACKUP_BYTES) throw new Error("Local account is too large. Export a backup before resetting financial history.");
       // Dual write (v44, Bundle D): IndexedDB is the primary store, the
       // localStorage copy is the boot mirror. The save counts as durable
@@ -154,7 +160,7 @@ function initializeSession(mode: Mode) {
       for (const k of safeStorage.keys()) {
         if (k.startsWith("oc_")) otherBytes += safeStorage.getItem(k)?.length ?? 0;
       }
-      return { bytes: safeStorage.getItem(key)?.length ?? 0, otherBytes, limit: MAX_BACKUP_BYTES };
+      return { bytes: storedBytes, otherBytes, limit: MAX_BACKUP_BYTES };
     },
     // The browser's view of this origin's storage (v45 F1): whether it has
     // agreed not to evict the data automatically, and how much the origin
@@ -213,6 +219,7 @@ function initializeSession(mode: Mode) {
       // reload cannot race ahead of the IDB write. Durable when either
       // store accepts it, like flush().
       const serialized = JSON.stringify(next);
+      storedBytes = serialized.length;
       const localOk = safeStorage.setItem(key, serialized);
       const idbOk = await idbStorage.set(key, serialized);
       if (!localOk && !idbOk) throw new Error("Not enough browser storage. Existing account was not replaced.");
@@ -254,6 +261,7 @@ function initializeSession(mode: Mode) {
       try {
         if (choice.text.length > MAX_BACKUP_BYTES) throw new Error("Stored account exceeds the backup limit.");
         const restored = parseBackup(JSON.parse(choice.text) as unknown, mode);
+        storedBytes = choice.text.length;
         engine.restorePaperSnapshot(restored.account);
         workspace = restored.workspace; journal = restored.journal; savedAt = restored.savedAt;
         // Migration: a record that only exists in localStorage is copied

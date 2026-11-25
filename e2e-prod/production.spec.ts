@@ -40,3 +40,20 @@ test('service worker precaches the shell so a first visit survives offline (v44 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible({ timeout: 30_000 });
 });
+
+test('boot transfer stays within its tripwire (v46 F3)', async ({ page }) => {
+  // Total bytes the page pulls to boot the dashboard: entry assets plus
+  // the demo data the shell-level feed fetches for the watchlist (the
+  // v43 alert-liveness price). Measured at 1,117 KB in the v46 audit;
+  // the ceiling is a tripwire ~43% above that — only a real regression
+  // (an eager import, an unscoped prefetch) should ever cross it.
+  let total = 0;
+  const bodies: Promise<void>[] = [];
+  page.on('response', (r) => { bodies.push((async () => { try { total += (await r.body()).length; } catch { /* body gone */ } })()); });
+  await page.goto('/?mode=demo');
+  await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible();
+  await page.waitForTimeout(9_000);
+  await Promise.allSettled(bodies); // count what actually arrived, not what is still in flight
+  expect(total).toBeGreaterThan(500_000); // the boot really happened
+  expect(total).toBeLessThan(1_600_000);
+});

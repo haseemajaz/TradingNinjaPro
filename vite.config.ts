@@ -18,6 +18,9 @@ import path from "path";
 // first open of those views degrades to the shell's designed messaging.
 // check:size reports the precache total so the number stays visible.
 // The production smoke suite (e2e-prod) guards the outcome end to end.
+// NOTE (v46 F5): when this scoping changes, bump CACHE_VERSION in
+// public/sw.js in the same commit — browsers only reinstall the worker
+// when that file changes, so a scope change here alone ships silently.
 function precacheManifest(): Plugin {
   return {
     name: "tnp-precache-manifest",
