@@ -210,6 +210,9 @@ body {
 .tnp-mirror-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; width: 100%; margin: 0; }
 .tnp-mirror-summary dt { color: var(--n-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .tnp-mirror-summary dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
+.tnp-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; padding: 12px; border: 1px solid var(--n-line); border-radius: 12px; }
+.tnp-health dt { color: var(--n-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.tnp-health dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
 .tnp-plan-layout { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 24px; align-items: start; }
 .tnp-plan-layout aside { position: sticky; top: 0; }
 .tnp .tnp-saved-plan { display: flex; width: 100%; flex-direction: column; align-items: flex-start; text-align: left; gap: 4px; margin: 12px 0; overflow-wrap: anywhere; }

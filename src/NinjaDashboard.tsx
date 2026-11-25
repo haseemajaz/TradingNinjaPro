@@ -35,6 +35,28 @@ export function StoragePersistence({ session }: { session: LocalSession }) {
       : ""}{info.usage !== null ? ` Site data for this app currently uses about ${size(info.usage)}${info.quota ? ` of ${size(info.quota)} available` : ""}.` : ""}</p>;
 }
 
+// Session health (v47 D): the local-first facts a user actually wonders
+// about — does this tab own the account, will the browser keep it, how
+// big is the record, when did it last save — in one compact strip. The
+// detail lines stay where they were (StoragePersistence's estimate
+// prose, BackupControls' gauge); this is the glanceable summary.
+export function SessionHealth({ session, state }: { session: LocalSession; state: LocalState }) {
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  useEffect(() => { let live = true; void session.storageInfo().then((info) => { if (live) setPersisted(info.persisted); }); return () => { live = false; }; }, [session]);
+  const usage = session.storageUsage();
+  const ownership = state.status === "ready" ? "This tab owns the account"
+    : state.status === "busy" ? "Another tab owns the account"
+    : state.status === "blocked" ? "Locked — the stored record needs attention"
+    : state.status === "memory-only" ? "Not saving — storage unavailable"
+    : "Checking…";
+  return <dl className="tnp-health" aria-label="Session health">
+    <div><dt>Ownership</dt><dd>{ownership}</dd></div>
+    <div><dt>Persistence</dt><dd>{persisted === null ? "Unknown" : persisted ? "Durable storage granted" : "Not granted — eviction possible"}</dd></div>
+    <div><dt>Account record</dt><dd>{usage.bytes > 0 ? `~${(usage.bytes / 1_000_000).toFixed(2)} MB of ${(usage.limit / 1_000_000).toFixed(0)} MB` : "—"}</dd></div>
+    <div><dt>Last saved</dt><dd>{state.savedAt ? new Date(state.savedAt).toLocaleTimeString() : "Not yet"}</dd></div>
+  </dl>;
+}
+
 // The busy tab's read-only mirror (v45 F8): instead of a dead end, the
 // second tab can look at the account the owner tab is holding — balance,
 // positions, plans — read straight from storage. It cannot trade, edit
@@ -269,7 +291,7 @@ export function NinjaDashboard({ session, state, dark, adapter, demo, health, ge
     <NinjaAlerts workspace={w} onUpdate={update} demo={demo} />
     <NinjaIndicatorAlerts workspace={w} onUpdate={update} demo={demo} statuses={indicatorStatuses} />
     <CryptoScanner adapter={adapter} demo={demo} onOpen={onOpen} settings={w.scanner} onSettings={(scanner) => update({ ...w, scanner })} />
-    <section className="tnp-panel"><div className="tnp-section-heading"><div><span className="tnp-eyebrow">YOUR DATA, YOUR DEVICE</span><h2 id="backup-title">Local account & backups</h2></div><LayoutGrid size={24} /></div><p role="status">{state.message}{state.savedAt ? ` · last saved ${new Date(state.savedAt).toLocaleTimeString()}` : ""}. Live and historical-demo accounts are separate. Clearing site data removes local saves. Browser-origin changes do not migrate data: export before moving from this preview to 20i.</p><StoragePersistence session={session} /><BackupControls session={session} state={state} /><NinjaDrawingBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaTemplateBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaChartPreferencesBackup session={session} state={state} mode={demo ? "demo" : "live"} /></section>
+    <section className="tnp-panel"><div className="tnp-section-heading"><div><span className="tnp-eyebrow">YOUR DATA, YOUR DEVICE</span><h2 id="backup-title">Local account & backups</h2></div><LayoutGrid size={24} /></div><p role="status">{state.message}{state.savedAt ? ` · last saved ${new Date(state.savedAt).toLocaleTimeString()}` : ""}. Live and historical-demo accounts are separate. Clearing site data removes local saves. Browser-origin changes do not migrate data: export before moving from this preview to 20i.</p><SessionHealth session={session} state={state} /><StoragePersistence session={session} /><BackupControls session={session} state={state} /><NinjaDrawingBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaTemplateBackup session={session} state={state} mode={demo ? "demo" : "live"} /><NinjaChartPreferencesBackup session={session} state={state} mode={demo ? "demo" : "live"} /></section>
   </div>;
 }
 function XIcon() { return <span aria-hidden="true">×</span>; }
