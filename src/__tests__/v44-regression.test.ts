@@ -18,7 +18,11 @@ const readProject = (rel: string) => readFileSync(join(here, "..", "..", rel), "
 describe("v44 ship-shape shell", () => {
   it("the service worker precaches from the build manifest (F1)", () => {
     const sw = readProject("public/sw.js");
-    expect(sw).toContain("tnp-shell-v2");
+    // The invariant is a versioned cache name that activate() prunes to —
+    // not the literal version, which v46 bumped to v3 (same treatment as
+    // the v35 laziness guard in v44).
+    expect(sw).toMatch(/const CACHE_VERSION = "tnp-shell-v\d+";/);
+    expect(sw).toContain("caches.open(CACHE_VERSION)");
     expect(sw).toContain("precache.json");
     expect(sw).toContain("precacheEntryAssets");
     // The trim must never evict the precached shell (insertion order puts
