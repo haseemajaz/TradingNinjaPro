@@ -12,6 +12,26 @@
 
 ## Unreleased
 
+### v47 — 0.4.0 cut, legend fix, health readout (A + B + D; C already existed)
+
+**A — 0.4.0 is cut.** The v44–v46 candidates are promoted to a named
+release (see the v0.4.0 heading below); the version markers moved
+together — package, shell eyebrow, dashboard eyebrow, production spec.
+
+**B — Terminal legend fix.** The chart legend header now indents past
+the drawing tool rail, which occluded its first ~30 px (the symbol and
+the open value) at every width and visibly clipped the OHLC row on
+mobile.
+
+**C — Not built: already shipped.** The proposed equity curve exists —
+the performance panel's reconstructed-balance chart, with scale labels,
+an accessible summary and exact values in its table. Recorded in the
+v47 audit as a correction.
+
+**D — Session health readout.** The Local account panel gains a compact
+strip — ownership, persistence, record size, last saved — assembled
+from the session's existing surfaces.
+
 ## v0.4.0 (26 November 2026)
 
 ### v46 — All of the v46 audit, in sequence (A → B → C)
