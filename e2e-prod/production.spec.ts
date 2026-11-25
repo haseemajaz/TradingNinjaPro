@@ -48,12 +48,27 @@ test('boot transfer stays within its tripwire (v46 F3)', async ({ page }) => {
   // the ceiling is a tripwire ~43% above that — only a real regression
   // (an eager import, an unscoped prefetch) should ever cross it.
   let total = 0;
+  let sawData = false;
   const bodies: Promise<void>[] = [];
-  page.on('response', (r) => { bodies.push((async () => { try { total += (await r.body()).length; } catch { /* body gone */ } })()); });
+  page.on('response', (r) => {
+    if (/_\d+m-/.test(new URL(r.url()).pathname)) sawData = true;
+    bodies.push((async () => { try { total += (await r.body()).length; } catch { /* body gone */ } })());
+  });
   await page.goto('/?mode=demo');
   await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible();
-  await page.waitForTimeout(9_000);
-  await Promise.allSettled(bodies); // count what actually arrived, not what is still in flight
+  // Measure the SETTLED boot. The boot is two-phase: shell assets land
+  // fast (~400 KB), then the shell feed fetches the watchlist's data
+  // chunks after a pause — a fixed window (v46) and a naive stability
+  // poll (v48, first attempt) both mistook the pause for completion and
+  // counted ~407 KB. Settled means: at least one data chunk has arrived
+  // AND the total has been stable for 2s, with a generous cap.
+  let last = -1, stableFor = 0;
+  for (let waited = 0; waited < 45_000 && !(sawData && stableFor >= 2_000); waited += 500) {
+    await page.waitForTimeout(500);
+    await Promise.allSettled(bodies);
+    if (total === last) stableFor += 500; else { stableFor = 0; last = total; }
+  }
+  await Promise.allSettled(bodies);
   expect(total).toBeGreaterThan(500_000); // the boot really happened
   expect(total).toBeLessThan(1_600_000);
 });
