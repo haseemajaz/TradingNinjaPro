@@ -8,6 +8,31 @@
 
 ## Unreleased
 
+### v46 — All of the v46 audit, in sequence (A → B → C)
+
+**A — Recovery containment.** The recovery screen's lazy components
+(backup controls, read-only mirror) and the error fallback's own backup
+controls now sit inside a small dependency-free boundary with a static
+fallback, so a chunk failure there degrades locally instead of relying
+solely on the global reload-once interceptor — whose loop guard leaves
+a second failure, plausibly on the recovery screen itself, unhandled.
+
+**B — Refresh the floor.** Patch/minor bumps (react-query 5.108.4,
+lucide-react 1.80, typescript-eslint 8.74, React types) and the
+test-stack majors evaluated and adopted: jsdom 31 and jest-dom 8, with
+the full suite green untouched. The heavy backtest/scanner component
+tests carry explicit 30 s timeouts — they were timing out at the 5 s
+default under parallel load, in rotating pairs, while passing
+standalone.
+
+**C — Honest numbers.** The production suite now tripwires total boot
+transfer (measured 1,117 KB; ceiling 1.6 MB). The dashboard's storage
+gauge reports the account record's size from the session's own
+restore/save path instead of re-reading the localStorage mirror. The
+service worker cache version is bumped (tnp-shell-v3) with the
+scope-change discipline recorded in both the worker and the manifest
+plugin.
+
 ### v45 — All of the v45 audit, in sequence (A → B → C → D)
 
 **A — Durable home.** The session now asks the browser to treat this
