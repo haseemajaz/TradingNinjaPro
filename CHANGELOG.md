@@ -12,6 +12,12 @@
 
 ## Unreleased
 
+### v48 — Patch refresh
+
+@types/react 19.3.3 and vitest / @vitest/coverage-v8 5.1.2 (lockfile;
+test-side and types only). The tree's only remaining outdated package
+is TypeScript 7.0.2, still blocked by typescript-eslint's <6.1 cap.
+
 ### v47 — 0.4.0 cut, legend fix, health readout (A + B + D; C already existed)
 
 **A — 0.4.0 is cut.** The v44–v46 candidates are promoted to a named
