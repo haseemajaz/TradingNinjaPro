@@ -104,7 +104,13 @@ export function ChartLegendHeader({
   showCountdown: boolean;
 }) {
   return (
-    <div className="absolute top-2 left-3 z-10 pointer-events-none select-none">
+    {/* v47 (F1): left-11, not left-3 — the drawing tool rail sits at
+        left-1/top-1 with z-20 and occluded the legend's first ~30px
+        (the symbol and the open value) at every width, visibly clipping
+        the OHLC row at mobile widths. The rail is draggable, but its
+        home position owns that corner; the legend indents past it, the
+        same settlement TradingView uses. */}
+    <div className="absolute top-2 left-11 z-10 pointer-events-none select-none">
       <div className="flex items-center gap-2 text-[11px] font-mono leading-none mb-1">
         <span className="text-foreground font-bold text-[13px] tracking-tight">
           {selectedSymbol}
