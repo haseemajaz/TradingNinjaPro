@@ -1,12 +1,18 @@
-# TradingNinjaPro v0.3.0
+# TradingNinjaPro v0.4.0
 
-> **Versioning note:** 0.3.0 was cut on 22 November 2026, the day the
-> Playwright e2e suite first ran green (26/26 locally) — the standing rule
-> adopted in v42. The v30–v43 candidate sections below are the road to this
-> release; per-release detail also lives in each package's UPDATE and
-> VERIFICATION documents. This release is not deployed.
+> **Versioning note:** 0.4.0 was cut on 26 November 2026, promoting the
+> v44–v46 candidates (IndexedDB persistence, the production smoke suite,
+> persistent-storage reporting, the read-only mirror, recovery
+> containment, the current dependency floor) from `Unreleased` to a named
+> release. 0.3.0 was cut on 22 November 2026, the day the Playwright e2e
+> suite first ran green (26/26 locally) — the standing rule adopted in
+> v42. The candidate sections below are the road to this release;
+> per-release detail also lives in each package's UPDATE and VERIFICATION
+> documents. This release is not deployed.
 
 ## Unreleased
+
+## v0.4.0 (26 November 2026)
 
 ### v46 — All of the v46 audit, in sequence (A → B → C)
 
