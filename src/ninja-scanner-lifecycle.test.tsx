@@ -1,3 +1,6 @@
+// v46 (F7): the render/async tests in this file run full backtests in jsdom and
+// timed out at the 5s default under parallel load — they carry explicit 30s
+// timeouts, the treatment the candles bundle test got in v42.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createDemoAdapter } from "./adapter/demo.ts";
@@ -9,7 +12,7 @@ const flush = async () => { await act(async () => { for (let i = 0; i < 8; i++) 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("scanner lifecycle", () => {
-  it("shows partial results on timeout, blocks overlapping raw requests, and ignores late completion", async () => {
+  it("shows partial results on timeout, blocks overlapping raw requests, and ignores late completion", { timeout: 30_000 }, async () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-16T12:00:00Z"));
     const adapter = createDemoAdapter(); const bars = candles();
     let complete!: (value: typeof bars) => void;
@@ -33,7 +36,7 @@ describe("scanner lifecycle", () => {
     fireEvent.click(screen.getByRole("button", { name: "Scan 6 pairs" })); await flush();
     expect(get).toHaveBeenCalledTimes(12); expect(screen.getByText(/Last scan:/)).toBeInTheDocument();
   });
-  it("keeps timed-out results stable when a provider later rejects", async () => {
+  it("keeps timed-out results stable when a provider later rejects", { timeout: 30_000 }, async () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-16T12:00:00Z"));
     const adapter = createDemoAdapter(); const bars = candles(); let fail!: (reason: Error) => void;
     const pending = new Promise<typeof bars>((_, reject) => { fail = reject; });
@@ -46,7 +49,7 @@ describe("scanner lifecycle", () => {
     expect(screen.getByText(/Timed out after 15 seconds/)).toBeInTheDocument();
     expect(screen.queryByText(/late failure/)).not.toBeInTheDocument();
   });
-  it("discards results and pending completions when the data mode or adapter changes", async () => {
+  it("discards results and pending completions when the data mode or adapter changes", { timeout: 30_000 }, async () => {
     const adapter = createDemoAdapter(); let complete!: (value: ReturnType<typeof candles>) => void;
     const pending = new Promise<ReturnType<typeof candles>>((resolve) => { complete = resolve; });
     adapter.marketData.getCandles = vi.fn(() => pending);

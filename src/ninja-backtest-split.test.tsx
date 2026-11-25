@@ -1,3 +1,6 @@
+// v46 (F7): the render/async tests in this file run full backtests in jsdom and
+// timed out at the 5s default under parallel load — they carry explicit 30s
+// timeouts, the treatment the candles bundle test got in v42.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createDemoAdapter } from "./adapter/demo.ts";
@@ -73,7 +76,7 @@ describe("chronological period review", () => {
     expect(r.earlier.config.startSignalIndex).toBe(0); expect(r.recent.config.startSignalIndex).toBe(30);
     expect(r.earlier.trades).toEqual([]); expect(r.recent.summary.winRate).toBeNull();
   });
-  it("clearly presents the two periods, limitations and demo dates", () => {
+  it("clearly presents the two periods, limitations and demo dates", { timeout: 30_000 }, () => {
     render(<NinjaBacktestSplit snapshot={makeSnapshot()} context={context} />);
     const panel = screen.getByRole("region", {name:"Compare earlier and recent periods"});
     fireEvent.click(within(panel).getByRole("button", {name:"Compare periods"}));
@@ -84,12 +87,12 @@ describe("chronological period review", () => {
     expect(within(panel).getByRole("button", {name:"Download period comparison (JSON)"})).toBeInTheDocument();
     expect(within(panel).getAllByText(/fewer than 30 closes/)).toHaveLength(2); cleanup();
   });
-  it("gives an actionable message for an insufficient sample", () => {
+  it("gives an actionable message for an insufficient sample", { timeout: 30_000 }, () => {
     render(<NinjaBacktestSplit snapshot={makeSnapshot(39)} context={context} />);
     fireEvent.click(screen.getByRole("button", {name:"Compare periods"}));
     expect(screen.getByRole("status")).toHaveTextContent("At least 40 completed bars"); cleanup();
   });
-  it("does not refetch and clears the review when inputs change or another run starts", async () => {
+  it("does not refetch and clears the review when inputs change or another run starts", { timeout: 30_000 }, async () => {
     const s = makeSnapshot(), adapter = createDemoAdapter(); const fetch = vi.fn(async () => s.bars.map(c => ({...c, volume:c.volume ?? 0}))); adapter.marketData.getCandles = fetch;
     render(<NinjaBacktest plans={[s.plan]} adapter={adapter} demo />);
     fireEvent.change(screen.getByLabelText("Saved crypto plan"), {target:{value:s.plan.id}});

@@ -1,3 +1,6 @@
+// v46 (F7): the render/async tests in this file run full backtests in jsdom and
+// timed out at the 5s default under parallel load — they carry explicit 30s
+// timeouts, the treatment the candles bundle test got in v42.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createDemoAdapter } from "./adapter/demo.ts";
@@ -51,7 +54,7 @@ describe("higher-cost historical sensitivity", () => {
     report.candles[0]!.close = 123; report.higherCost.trades[0]!.pnl = 123;
     expect(s.bars[0]!.close).not.toBe(123); expect(scenario.trades[0]!.pnl).not.toBe(123);
   });
-  it("explains unchanged scenarios and original-only exports", () => {
+  it("explains unchanged scenarios and original-only exports", { timeout: 30_000 }, () => {
     const s = snapshot(); s.config.feePercent = 0; s.config.slippagePercent = 0;
     const baseline = summarizeBacktest(runBacktest(s.bars, s.plan, s.config));
     render(<NinjaBacktestSensitivity snapshot={s} baseline={baseline} baselineTrades={runBacktest(s.bars, s.plan, s.config)} context={{ dataMode: "test", runAt: "2026-01-01T00:00:00.000Z", staleAtRun: false }} />);
@@ -62,7 +65,7 @@ describe("higher-cost historical sensitivity", () => {
     expect(within(panel).getByRole("button", {name:"Download comparison (JSON)"})).toBeInTheDocument();
     expect(panel).toHaveTextContent("not a forecast"); cleanup();
   });
-  it("uses a frozen run without fetching again and clears comparison on input change", async () => {
+  it("uses a frozen run without fetching again and clears comparison on input change", { timeout: 30_000 }, async () => {
     const s = snapshot(), adapter = createDemoAdapter(); const fetch = vi.fn(async () => s.bars.map(c => ({ ...c, volume: c.volume ?? 0 }))); adapter.marketData.getCandles = fetch;
     render(<NinjaBacktest plans={[s.plan]} adapter={adapter} demo={false} />);
     fireEvent.change(screen.getByLabelText("Saved crypto plan"), {target:{value:s.plan.id}});
