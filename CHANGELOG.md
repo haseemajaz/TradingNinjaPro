@@ -12,6 +12,19 @@
 
 ## Unreleased
 
+### v49 — Backup-export awareness + journal review (feature study, 1 → 2)
+
+**1 — Backup-export awareness.** Backup exports are now recorded (a
+per-mode timestamp in a localStorage side-key, outside the account
+record — no format change). The session health strip gains a "Last
+backup" fact, and the account panel nudges when no backup exists or
+the last one is over a month old with the account changed since.
+
+**2 — Journal review.** The dashboard gains a read-only journal panel:
+full-text search, instrument filter, and a plain-text export of the
+filtered view, fed by a read-only session accessor. Editing stays in
+the terminal.
+
 ### v48 — Patch refresh
 
 @types/react 19.3.3 and vitest / @vitest/coverage-v8 5.1.2 (lockfile;
