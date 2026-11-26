@@ -213,6 +213,14 @@ body {
 .tnp-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; padding: 12px; border: 1px solid var(--n-line); border-radius: 12px; }
 .tnp-health dt { color: var(--n-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .tnp-health dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
+.tnp-journal-list { display: grid; gap: 12px; margin-top: 12px; }
+.tnp-journal-entry { border: 1px solid var(--n-line); border-radius: 12px; padding: 12px 16px; }
+.tnp-journal-entry header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tnp-journal-entry header span { color: var(--n-muted); font-size: 13px; }
+.tnp-journal-meta { color: var(--n-muted); font-size: 13px; margin: 4px 0 0; }
+.tnp-journal-entry > p { margin: 8px 0 0; white-space: pre-wrap; }
+.tnp-journal-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tnp-journal-tags span { border: 1px solid var(--n-line); border-radius: 999px; padding: 1px 8px; font-size: 12px; color: var(--n-muted); }
 .tnp-plan-layout { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 24px; align-items: start; }
 .tnp-plan-layout aside { position: sticky; top: 0; }
 .tnp .tnp-saved-plan { display: flex; width: 100%; flex-direction: column; align-items: flex-start; text-align: left; gap: 4px; margin: 12px 0; overflow-wrap: anywhere; }

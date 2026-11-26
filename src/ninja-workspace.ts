@@ -94,14 +94,16 @@ export function defaultWorkspace(): Workspace {
 export function newPlan(): StrategyPlan {
   return { id: uid(), name: "EMA trend checklist", asset: "BTCUSD", timeframe: "1h", side: "long", conditions: ["ema-cross-up", "close-above-sma20"], riskPercent: 1, stopPercent: 2, targetR: 2, notes: "", checked: [], updatedAt: new Date().toISOString() };
 }
-export const JOURNAL_SCHEMA = z.array(z.object({
+export const JOURNAL_ENTRY_SCHEMA = z.object({
   id: z.string().max(100), accountId: z.string().max(100), positionId: z.string().max(100).nullable().optional(),
   symbolName: z.string().max(100).nullable().optional(), side: z.string().max(20).nullable().optional(),
   entryPrice: z.number().finite().nullable().optional(), exitPrice: z.number().finite().nullable().optional(), pnl: z.number().finite().nullable().optional(),
   emotion: z.string().max(100).nullable().optional(), setupType: z.string().max(200).nullable().optional(),
   rating: z.number().finite().min(0).max(5).nullable().optional(), tags: z.array(z.string().max(100)).max(30),
   notes: z.string().max(20000), createdAt: z.string().datetime(),
-})).max(5000);
+});
+export type JournalEntry = z.infer<typeof JOURNAL_ENTRY_SCHEMA>;
+export const JOURNAL_SCHEMA = z.array(JOURNAL_ENTRY_SCHEMA).max(5000);
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));

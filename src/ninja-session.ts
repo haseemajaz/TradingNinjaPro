@@ -3,7 +3,7 @@ import * as engine from "./services/demo/engine.ts";
 import { DEMO_CHANNELS, subscribeChannel } from "./services/demo/bus.ts";
 import { safeStorage } from "./lib/safe-storage.ts";
 import { idbStorage } from "./lib/idb-storage.ts";
-import { defaultWorkspace, JOURNAL_SCHEMA, WorkspaceSchema, type Workspace } from "./ninja-workspace.ts";
+import { defaultWorkspace, JOURNAL_SCHEMA, WorkspaceSchema, type JournalEntry, type Workspace } from "./ninja-workspace.ts";
 import type { OpenChartsAdapter } from "./adapter/types.ts";
 
 export type Mode = "live" | "demo";
@@ -192,6 +192,7 @@ function initializeSession(mode: Mode) {
     // agreed not to evict the data automatically, and how much the origin
     // uses against its quota. Every field is null when the browser cannot
     // say — the dashboard shows what it can and stays silent otherwise.
+    journalEntries: (): JournalEntry[] => [...journal],
     noteBackupExported: () => { safeStorage.setItem(`tnp-v2-backup-exported:${mode}`, new Date().toISOString()); },
     lastBackupExport: (): string | null => safeStorage.getItem(`tnp-v2-backup-exported:${mode}`),
     storageInfo: async (): Promise<{ persisted: boolean | null; usage: number | null; quota: number | null }> => {

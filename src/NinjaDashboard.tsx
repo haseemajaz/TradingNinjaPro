@@ -135,6 +135,7 @@ export function BackupControls({ session, state }: { session: LocalSession; stat
 // with an in-place retry instead of replacing the whole dashboard via the
 // shell boundary.
 const loadPerformance = () => import("./NinjaPerformance.tsx").then((m) => ({ default: m.NinjaPerformance }));
+const loadJournalReview = () => import("./NinjaJournalReview.tsx").then((m) => ({ default: m.NinjaJournalReview }));
 const loadBacktest = () => import("./NinjaBacktest.tsx").then((m) => ({ default: m.NinjaBacktest }));
 
 function PanelLoading({ label }: { label: string }) {
@@ -275,7 +276,7 @@ export function NinjaDashboard({ session, state, dark, adapter, demo, health, ge
   const matches = ASSET_CATALOG.filter((a) => active.assets.includes(a.id) && `${a.id} ${a.name} ${a.market}`.toLowerCase().includes(query.toLowerCase()));
   return <div className="tnp-dashboard">
     <section className="tnp-workspace-intro"><div><span className="tnp-eyebrow">YOUR RESEARCH DESK / V0.4</span><h1>Know your markets.<br />Own your process.</h1><p>One workspace for watchlists, market context and disciplined practice. {demo ? "Historical demo account" : "Live-data practice account"} · {state.status === "ready" ? "saved locally" : "temporary storage"}.</p></div><button className="tnp-primary" onClick={onPlanner}>Build a strategy checklist <ArrowUpRight size={18} /></button></section>
-    <nav className="tnp-quicknav" aria-label="Dashboard sections"><span>Jump to</span><a href="#watchlists-title">Watchlists</a><a href="#scanner-title">Technical snapshot</a><a href="#performance-title">Performance</a><a href="#backtest-title">Backtest</a><a href="#backup-title">Backups</a></nav>
+    <nav className="tnp-quicknav" aria-label="Dashboard sections"><span>Jump to</span><a href="#watchlists-title">Watchlists</a><a href="#scanner-title">Technical snapshot</a><a href="#performance-title">Performance</a><a href="#journal-title">Journal</a><a href="#backtest-title">Backtest</a><a href="#backup-title">Backups</a></nav>
     <div className="tnp-account-cards"><div><span>Paper balance</span><strong>{snapshot.account.balance.toLocaleString(undefined, { style: "currency", currency: "USD" })}</strong><small>Simulated funds · not withdrawable</small></div><div><span>Open positions</span><strong>{snapshot.positions.length}</strong><small>Marked only while fresh ticks arrive</small></div><div><span>Closed records</span><strong>{snapshot.closed.length}</strong><small>Includes partial closes · saved history</small></div></div>
     {snapshot.executionModel.version === 2
       ? <p className="tnp-fine">Execution model <b>v2</b> · {snapshot.executionModel.commissionBps} bps commission · {snapshot.executionModel.slippageBps} bps adverse slippage per fill · 100× leverage · funding not charged. Realised P&amp;L is shown after commission.</p>
@@ -296,6 +297,7 @@ export function NinjaDashboard({ session, state, dark, adapter, demo, health, ge
       <div className={`tnp-chart-grid tnp-charts-${w.chartCount}`}>{w.chartAssets.slice(0, w.chartCount).map((id, i) => { const a = ASSET_CATALOG.find((asset) => asset.id === id)!; return <section className="tnp-grid-chart" key={i}><label>Chart {i + 1}<select value={id} onChange={(e) => update({ ...w, chartAssets: w.chartAssets.map((old, j) => w.linkChartSymbols || j === i ? e.target.value : old) })}>{ASSET_CATALOG.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label><div className="tnp-chart-card"><MarketEmbed symbol={a.chart} dark={dark} interval={w.chartInterval} allowSymbolChange={!w.linkChartSymbols} /></div></section>; })}</div>
     </section>
     <LazyPanel label="Performance review" loadingFallback={<PanelLoading label="Loading performance review…" />} load={loadPerformance} panelProps={{ records: snapshot.closed, balance: snapshot.account.balance, workspace: w, onUpdate: update }} />
+    <LazyPanel label="Journal review" loadingFallback={<PanelLoading label="Loading journal review…" />} load={loadJournalReview} panelProps={{ entries: session.journalEntries() }} />
     <LazyPanel label="Backtest" loadingFallback={<PanelLoading label="Loading the backtest…" />} load={loadBacktest} panelProps={{ plans: w.plans, adapter, demo }} />
     <NinjaAlerts workspace={w} onUpdate={update} demo={demo} />
     <NinjaIndicatorAlerts workspace={w} onUpdate={update} demo={demo} statuses={indicatorStatuses} />
