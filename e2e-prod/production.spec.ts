@@ -47,28 +47,35 @@ test('boot transfer stays within its tripwire (v46 F3)', async ({ page }) => {
   // v43 alert-liveness price). Measured at 1,117 KB in the v46 audit;
   // the ceiling is a tripwire ~43% above that — only a real regression
   // (an eager import, an unscoped prefetch) should ever cross it.
-  let total = 0;
-  let sawData = false;
-  const bodies: Promise<void>[] = [];
-  page.on('response', (r) => {
-    if (/_\d+m-/.test(new URL(r.url()).pathname)) sawData = true;
-    bodies.push((async () => { try { total += (await r.body()).length; } catch { /* body gone */ } })());
+  const requested = new Set<string>();
+  const dataSymbols = new Set<string>();
+  page.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    requested.add(path);
+    const symbol = /\/([A-Z]+)_\d+m-/.exec(path)?.[1];
+    if (symbol) dataSymbols.add(symbol);
   });
   await page.goto('/?mode=demo');
   await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible();
-  // Measure the SETTLED boot. The boot is two-phase: shell assets land
-  // fast (~400 KB), then the shell feed fetches the watchlist's data
-  // chunks after a pause — a fixed window (v46) and a naive stability
-  // poll (v48, first attempt) both mistook the pause for completion and
-  // counted ~407 KB. Settled means: at least one data chunk has arrived
-  // AND the total has been stable for 2s, with a generous cap.
-  let last = -1, stableFor = 0;
-  for (let waited = 0; waited < 45_000 && !(sawData && stableFor >= 2_000); waited += 500) {
+  // Measure the SETTLED boot, defined by the app's own contract: the
+  // shell feed fetches the 1m series for all six watchlist symbols at
+  // boot (the v43 alert-liveness design), so settled = all six
+  // requested. The byte total is then computed from the built files on
+  // disk, NOT from response bodies: body() counting proved lossy under
+  // load (v49: identical boots counted anywhere from 353 KB to 1.15 MB
+  // across runs — dropped bodies, not missing requests). The request
+  // set is the regression surface this tripwire guards (an eager import
+  // changes which files load); the disk sizes are exact for the
+  // artifact the preview server serves.
+  for (let waited = 0; waited < 45_000 && dataSymbols.size < 6; waited += 500) {
     await page.waitForTimeout(500);
-    await Promise.allSettled(bodies);
-    if (total === last) stableFor += 500; else { stableFor = 0; last = total; }
   }
-  await Promise.allSettled(bodies);
+  await page.waitForTimeout(500); // drain any panel chunk already in flight
+  const { statSync } = await import('node:fs');
+  let total = 0;
+  for (const path of requested) {
+    try { total += statSync(`dist${path === '/' ? '/index.html' : path}`).size; } catch { /* not a dist file (e.g. sw registration) */ }
+  }
   expect(total).toBeGreaterThan(500_000); // the boot really happened
   expect(total).toBeLessThan(1_600_000);
 });
