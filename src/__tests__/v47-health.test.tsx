@@ -13,6 +13,8 @@ function fakeSession(overrides: Partial<LocalSession> = {}): LocalSession {
   return {
     storageInfo: async () => ({ persisted: true, usage: 12_000_000, quota: 100_000_000 }),
     storageUsage: () => ({ bytes: 420_000, otherBytes: 0, limit: 4_000_000 }),
+    lastBackupExport: () => new Date().toISOString(),
+    noteBackupExported: () => {},
     ...overrides,
   } as LocalSession;
 }

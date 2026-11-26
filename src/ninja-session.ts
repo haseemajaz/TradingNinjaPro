@@ -61,6 +61,32 @@ export type StoredRecordChoice =
   | { kind: "blocked" }
   | { kind: "none" };
 
+/**
+ * Backup-export awareness (v49): the app urges regular exports but, until
+ * now, recorded none — a user could run for months with no backup and
+ * the app would never know or say so. The timestamp lives in a
+ * localStorage side-key, deliberately OUTSIDE the account record: no
+ * backup-format change, no migration, and restoring an old backup can
+ * never rewind it.
+ */
+export function backupDue(lastExportAt: string | null, savedAt: string | null, now: Date): boolean {
+  if (!savedAt) return false; // nothing saved yet — nothing to protect
+  if (!lastExportAt) return true;
+  const exported = Date.parse(lastExportAt), saved = Date.parse(savedAt);
+  if (!Number.isFinite(exported) || !Number.isFinite(saved)) return true;
+  return saved > exported && now.getTime() - exported > 30 * 24 * 60 * 60 * 1000;
+}
+
+export function backupAgeLabel(lastExportAt: string | null, now: Date): string {
+  if (!lastExportAt) return "Never";
+  const then = Date.parse(lastExportAt);
+  if (!Number.isFinite(then)) return "Unknown";
+  const days = Math.floor((now.getTime() - then) / (24 * 60 * 60 * 1000));
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return `${days} days ago`;
+}
+
 export function chooseStoredRecord(
   idbText: string | null,
   localText: string | null,
@@ -166,6 +192,8 @@ function initializeSession(mode: Mode) {
     // agreed not to evict the data automatically, and how much the origin
     // uses against its quota. Every field is null when the browser cannot
     // say — the dashboard shows what it can and stays silent otherwise.
+    noteBackupExported: () => { safeStorage.setItem(`tnp-v2-backup-exported:${mode}`, new Date().toISOString()); },
+    lastBackupExport: (): string | null => safeStorage.getItem(`tnp-v2-backup-exported:${mode}`),
     storageInfo: async (): Promise<{ persisted: boolean | null; usage: number | null; quota: number | null }> => {
       try {
         const storage = navigator.storage;

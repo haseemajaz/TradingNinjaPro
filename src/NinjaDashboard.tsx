@@ -11,6 +11,7 @@ import { NinjaDrawingBackup } from "./NinjaDrawingBackup.tsx";
 import { NinjaIndicatorAlerts } from "./NinjaIndicatorAlerts.tsx";
 import type { IndicatorStatuses } from "./ninja-indicator-alerts.ts";
 import { ASSET_CATALOG, downloadText, type ScannerSettings, type Workspace } from "./ninja-workspace.ts";
+import { backupAgeLabel, backupDue } from "./ninja-session.ts";
 import type { LocalSession, LocalState } from "./ninja-session.ts";
 import type { OpenChartsAdapter } from "./adapter/types.ts";
 import { uid } from "./lib/uid.ts";
@@ -49,12 +50,20 @@ export function SessionHealth({ session, state }: { session: LocalSession; state
     : state.status === "blocked" ? "Locked — the stored record needs attention"
     : state.status === "memory-only" ? "Not saving — storage unavailable"
     : "Checking…";
-  return <dl className="tnp-health" aria-label="Session health">
-    <div><dt>Ownership</dt><dd>{ownership}</dd></div>
-    <div><dt>Persistence</dt><dd>{persisted === null ? "Unknown" : persisted ? "Durable storage granted" : "Not granted — eviction possible"}</dd></div>
-    <div><dt>Account record</dt><dd>{usage.bytes > 0 ? `~${(usage.bytes / 1_000_000).toFixed(2)} MB of ${(usage.limit / 1_000_000).toFixed(0)} MB` : "—"}</dd></div>
-    <div><dt>Last saved</dt><dd>{state.savedAt ? new Date(state.savedAt).toLocaleTimeString() : "Not yet"}</dd></div>
-  </dl>;
+  const lastExport = session.lastBackupExport();
+  const exportDue = backupDue(lastExport, state.savedAt, new Date());
+  return <>
+    <dl className="tnp-health" aria-label="Session health">
+      <div><dt>Ownership</dt><dd>{ownership}</dd></div>
+      <div><dt>Persistence</dt><dd>{persisted === null ? "Unknown" : persisted ? "Durable storage granted" : "Not granted — eviction possible"}</dd></div>
+      <div><dt>Account record</dt><dd>{usage.bytes > 0 ? `~${(usage.bytes / 1_000_000).toFixed(2)} MB of ${(usage.limit / 1_000_000).toFixed(0)} MB` : "—"}</dd></div>
+      <div><dt>Last saved</dt><dd>{state.savedAt ? new Date(state.savedAt).toLocaleTimeString() : "Not yet"}</dd></div>
+      <div><dt>Last backup</dt><dd>{backupAgeLabel(lastExport, new Date())}</dd></div>
+    </dl>
+    {exportDue && <p role="status">{lastExport
+      ? "Your last backup is over a month old and the account has changed since — export a fresh one below."
+      : "No backup has been exported on this device yet — export one below so a browser cleanup cannot take the account with it."}</p>}
+  </>;
 }
 
 // The busy tab's read-only mirror (v45 F8): instead of a dead end, the
@@ -110,7 +119,7 @@ export function BackupControls({ session, state }: { session: LocalSession; stat
     finally { input.value = ""; }
   };
   return <div className="tnp-backups"><div className="tnp-inline-actions">
-    <button disabled={state.status === "busy" || state.status === "blocked"} onClick={() => { try { downloadText("TradingNinjaPro-local-backup.json", session.exportBackup()); setMessage("Backup downloaded. Keep it private; it includes your notes and practice trades."); } catch (e) { setMessage(e instanceof Error ? e.message : "Backup failed."); } }}><Download size={16} /> Backup</button>
+    <button disabled={state.status === "busy" || state.status === "blocked"} onClick={() => { try { downloadText("TradingNinjaPro-local-backup.json", session.exportBackup()); session.noteBackupExported(); setMessage("Backup downloaded. Keep it private; it includes your notes and practice trades."); } catch (e) { setMessage(e instanceof Error ? e.message : "Backup failed."); } }}><Download size={16} /> Backup</button>
     <button disabled={state.status === "busy"} onClick={() => file.current?.click()}><Upload size={16} /> Restore</button>
     <input ref={file} type="file" accept=".json,application/json" aria-label="Restore local account backup" onChange={(e) => { void restore(e.currentTarget); }} hidden />
     <button disabled={state.status === "busy"} onClick={() => { if (window.confirm("Reset this mode’s financial practice account to $100,000 and remove all positions, orders, fills and closed history? Watchlists, plans and journal notes remain.")) { try { session.resetAccount(); window.location.reload(); } catch (e) { setMessage(e instanceof Error ? e.message : "Reset failed."); } } }}>Reset practice account</button>
