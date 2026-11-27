@@ -12,6 +12,17 @@
 
 ## Unreleased
 
+### v50 — Refresh, token adoption, floor ratchet, v49 browser proof (A → B → D → C)
+
+Dependency refresh (eslint 10.16, lucide 1.82, postcss 8.5.34, vite
+8.4.0; TypeScript 7 re-checked and still blocked upstream). The chart
+HUD's hard-coded buy/sell hexes now use the theme-variant --tnp-buy /
+--tnp-sell tokens — the literals froze the dark theme's values in both
+themes. Coverage floors ratcheted to 31/30/28/30. The v49 features
+gained browser-level specs (health-strip export flip; journal round
+trip through backup export/import), and recording a backup export now
+refreshes the health strip immediately.
+
 ### v49 — Backup-export awareness + journal review (feature study, 1 → 2)
 
 **1 — Backup-export awareness.** Backup exports are now recorded (a
