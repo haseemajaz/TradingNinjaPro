@@ -1100,13 +1100,13 @@ export function ChartPanel({
             className={cn(
               "px-2 py-1 rounded text-[11px] font-mono font-bold shadow-lg border",
               dragPrice.field === "TP"
-                ? "bg-[#0ecb81]/20 text-[#0ecb81] border-[#0ecb81]/40"
-                : "bg-[#f6465d]/20 text-[#f6465d] border-[#f6465d]/40",
+                ? "bg-tnp-buy/20 text-tnp-buy border-tnp-buy/40"
+                : "bg-tnp-sell/20 text-tnp-sell border-tnp-sell/40",
             )}
           >
             {dragPrice.field} → {dragPrice.price.toFixed(pipDigits)}
             <span
-              className={dragPrice.pnlUsd >= 0 ? "ml-1.5 text-[#0ecb81]" : "ml-1.5 text-[#f6465d]"}
+              className={dragPrice.pnlUsd >= 0 ? "ml-1.5 text-tnp-buy" : "ml-1.5 text-tnp-sell"}
             >
               {dragPrice.pnlUsd >= 0 ? "+" : ""}${dragPrice.pnlUsd.toFixed(2)}
             </span>

@@ -34,7 +34,7 @@ export function OhlcvCell({
       <span className="text-muted-foreground/70">{label}</span>
       <span
         className={cn(
-          up ? "text-[#0ecb81]" : "text-[#f6465d]",
+          up ? "text-tnp-buy" : "text-tnp-sell",
           bold ? "font-semibold" : "font-medium",
         )}
       >
@@ -53,7 +53,7 @@ export function OhlcvLegendRow({ legend, pipDigits }: { legend: OhlcvLegend; pip
       <OhlcvCell label="L" value={legend.l} digits={pipDigits} up={up} />
       <OhlcvCell label="C" value={legend.c} digits={pipDigits} up={up} bold />
       <span
-        className={cn("font-semibold", legend.change >= 0 ? "text-[#0ecb81]" : "text-[#f6465d]")}
+        className={cn("font-semibold", legend.change >= 0 ? "text-tnp-buy" : "text-tnp-sell")}
       >
         {legend.change >= 0 ? "+" : ""}
         {legend.change.toFixed(2)}%
@@ -73,9 +73,9 @@ export function BidAskRow({ tick, pipDigits }: { tick: TickData; pipDigits: numb
   return (
     <div className="flex items-center gap-2 text-[11px] font-mono">
       <span className="text-muted-foreground/50">Bid</span>
-      <span className="text-[#0ecb81]/80">{tick.bid.toFixed(pipDigits)}</span>
+      <span className="text-tnp-buy/80">{tick.bid.toFixed(pipDigits)}</span>
       <span className="text-muted-foreground/50">Ask</span>
-      <span className="text-[#f6465d]/80">{tick.ask.toFixed(pipDigits)}</span>
+      <span className="text-tnp-sell/80">{tick.ask.toFixed(pipDigits)}</span>
       <span className="text-muted-foreground/50">Spread</span>
       <span className="text-foreground/50">{spread}</span>
     </div>

@@ -30,6 +30,10 @@
   --color-warning: hsl(var(--warning));
   --color-buy: hsl(var(--buy));
   --color-sell: hsl(var(--sell));
+  /* The shell's market tokens as utilities (v50): the chart HUD used to
+   * hard-code the dark values (#0ecb81/#f6465d) in both themes. */
+  --color-tnp-buy: var(--tnp-buy);
+  --color-tnp-sell: var(--tnp-sell);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
