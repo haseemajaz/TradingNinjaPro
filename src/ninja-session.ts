@@ -193,7 +193,7 @@ function initializeSession(mode: Mode) {
     // uses against its quota. Every field is null when the browser cannot
     // say — the dashboard shows what it can and stays silent otherwise.
     journalEntries: (): JournalEntry[] => [...journal],
-    noteBackupExported: () => { safeStorage.setItem(`tnp-v2-backup-exported:${mode}`, new Date().toISOString()); },
+    noteBackupExported: () => { safeStorage.setItem(`tnp-v2-backup-exported:${mode}`, new Date().toISOString()); update(); },
     lastBackupExport: (): string | null => safeStorage.getItem(`tnp-v2-backup-exported:${mode}`),
     storageInfo: async (): Promise<{ persisted: boolean | null; usage: number | null; quota: number | null }> => {
       try {
