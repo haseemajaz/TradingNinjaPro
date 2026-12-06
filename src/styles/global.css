@@ -100,8 +100,8 @@
     --radius: 0.5rem;
     --success: 160 84% 44%;
     --warning: 38 92% 50%;
-    --buy: 160 84% 44%;
-    --sell: 0 72% 56%;
+    --buy: 157 87% 43%; /* canonical PALETTE #0ecb81 (v51: one palette) */
+    --sell: 352 91% 62%; /* canonical PALETTE #f6465d */
     --panel-header: 220 16% 9%;
     --glow: 168 80% 48%;
   }
@@ -128,8 +128,8 @@
     --radius: 0.5rem;
     --success: 160 84% 35%;
     --warning: 38 92% 45%;
-    --buy: 160 84% 35%;
-    --sell: 0 72% 51%;
+    --buy: 156 85% 35%; /* canonical light #0da668 (v51: one palette) */
+    --sell: 353 84% 57%; /* canonical light #ed354b */
     --panel-header: 210 40% 96%;
     --glow: 168 80% 38%;
   }
@@ -237,15 +237,8 @@
 }
 
 /* ─── Legacy compat ──────────────────────────────────────── */
-.pnl-positive {
-  @apply text-success;
-}
-.pnl-negative {
-  @apply text-destructive;
-}
-.pnl-zero {
-  @apply text-muted-foreground;
-}
+/* The .pnl-* legacy classes were removed in v51: a tree-wide census
+ * found zero consumers for them. */
 .mono {
   @apply font-mono;
 }
