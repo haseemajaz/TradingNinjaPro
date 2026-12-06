@@ -8,7 +8,7 @@ test('production build boots the dashboard and identifies the release', async ({
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?mode=demo');
   await expect(page.getByRole('heading', { name: 'Know your markets.' })).toBeVisible();
-  await expect(page.locator('body')).toContainText('V0.4');
+  await expect(page.locator('body')).toContainText('V0.5');
   expect(errors).toEqual([]);
 });
 

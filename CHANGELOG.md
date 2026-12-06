@@ -1,6 +1,10 @@
-# TradingNinjaPro v0.4.0
+# TradingNinjaPro v0.5.0
 
-> **Versioning note:** 0.4.0 was cut on 26 November 2026, promoting the
+> **Versioning note:** 0.5.0 was cut on 6 December 2026, promoting the
+> v48–v50 candidates (the patch refresh, the backup-export awareness and
+> journal-review features, the buy/sell token adoption, the coverage
+> floor ratchet and their browser proof) from `Unreleased` to a named
+> release. 0.4.0 was cut on 26 November 2026, promoting the
 > v44–v46 candidates (IndexedDB persistence, the production smoke suite,
 > persistent-storage reporting, the read-only mirror, recovery
 > containment, the current dependency floor) from `Unreleased` to a named
@@ -11,6 +15,32 @@
 > documents. This release is not deployed.
 
 ## Unreleased
+
+### v51 — Refresh, one palette, WebKit smoke, 0.5.0 cut (A → B → D → C)
+
+**A — Patch refresh.** Ten packages to their current patches (lockfile):
+@playwright/test 1.65.2, the radix slot/tooltip patches, react-query
+5.108.6, user-event 14.6.14, plugin-react 6.3.1, globals 17.15,
+lucide-react 1.88.0, tailwind-merge 3.7.3, vite 8.4.1. TypeScript 7
+remains blocked by typescript-eslint's <6.1 cap, re-verified.
+
+**B — One buy/sell palette.** The inherited `--buy`/`--sell` HSL pair
+(13 component files) no longer duplicates success/destructive: its four
+channel values now equal the canonical palette in both themes (dark
+157 87% 43% / 352 91% 62%; light 156 85% 35% / 353 84% 57%), pinned by
+a guard that converts the canonical hexes. The zero-consumer `.pnl-*`
+legacy classes are removed.
+
+**D — WebKit smoke.** The production suite runs on Chromium and WebKit
+(Safari's engine): 6/6, the service-worker offline test included — the
+first non-Chromium rendering evidence in the project's history. CI's
+browser install gains webkit.
+
+**C — 0.5.0 is cut.** The v48–v50 candidates are promoted to a named
+release (see the v0.5.0 heading below); the version markers moved
+together — package, shell eyebrow, dashboard eyebrow, production spec.
+
+## v0.5.0 (6 December 2026)
 
 ### v50 — Refresh, token adoption, floor ratchet, v49 browser proof (A → B → D → C)
 
@@ -42,6 +72,8 @@ the terminal.
 test-side and types only). The tree's only remaining outdated package
 is TypeScript 7.0.2, still blocked by typescript-eslint's <6.1 cap.
 
+## v0.4.0 (26 November 2026)
+
 ### v47 — 0.4.0 cut, legend fix, health readout (A + B + D; C already existed)
 
 **A — 0.4.0 is cut.** The v44–v46 candidates are promoted to a named
@@ -62,7 +94,6 @@ v47 audit as a correction.
 strip — ownership, persistence, record size, last saved — assembled
 from the session's existing surfaces.
 
-## v0.4.0 (26 November 2026)
 
 ### v46 — All of the v46 audit, in sequence (A → B → C)
 
