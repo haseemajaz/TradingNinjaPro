@@ -52,8 +52,9 @@ jobs:
       - name: Test with coverage
         run: npm run test:coverage
 
-      - name: Install browser for smoke tests
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers for smoke tests
+        # webkit added in v51 D: the production suite runs on both engines.
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Browser smoke tests
         run: npm run test:e2e
