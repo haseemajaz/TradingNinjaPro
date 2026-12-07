@@ -33,12 +33,74 @@ export function journalExportText(entries: JournalEntry[]): string {
   return `TradingNinjaPro journal export — ${entries.length} ${entries.length === 1 ? "entry" : "entries"}\n\n${lines.join("\n\n")}\n`;
 }
 
+export interface JournalGroupStat {
+  label: string;
+  /** All entries in the group, with or without a recorded P&L. */
+  entries: number;
+  /** Entries carrying a P&L — the denominator for win rate and averages. */
+  withPnl: number;
+  wins: number;
+  /** wins / withPnl (a breakeven P&L counts in the denominator, not as a win); null when no entry carries a P&L. */
+  winRate: number | null;
+  avgPnl: number | null;
+  totalPnl: number | null;
+}
+
+/**
+ * Journal insights (v52): the entries have always recorded setup,
+ * emotion and P&L, but nothing aggregated them. Groups by setup type
+ * and by emotion; entries without the field group under "Unspecified",
+ * and entries without a P&L are counted in `entries` but never in the
+ * P&L denominators — no silent drops.
+ */
+export function journalInsights(entries: JournalEntry[]): { bySetup: JournalGroupStat[]; byEmotion: JournalGroupStat[] } {
+  const group = (pick: (e: JournalEntry) => string | null | undefined): JournalGroupStat[] => {
+    const map = new Map<string, { entries: number; withPnl: number; wins: number; total: number }>();
+    for (const e of entries) {
+      const label = pick(e)?.trim() || "Unspecified";
+      const g = map.get(label) ?? { entries: 0, withPnl: 0, wins: 0, total: 0 };
+      g.entries += 1;
+      if (e.pnl != null) {
+        g.withPnl += 1;
+        g.total += e.pnl;
+        if (e.pnl > 0) g.wins += 1;
+      }
+      map.set(label, g);
+    }
+    return [...map.entries()]
+      .map(([label, g]) => ({
+        label,
+        entries: g.entries,
+        withPnl: g.withPnl,
+        wins: g.wins,
+        winRate: g.withPnl > 0 ? g.wins / g.withPnl : null,
+        avgPnl: g.withPnl > 0 ? g.total / g.withPnl : null,
+        totalPnl: g.withPnl > 0 ? g.total : null,
+      }))
+      .sort((a, b) => b.entries - a.entries || a.label.localeCompare(b.label));
+  };
+  return { bySetup: group((e) => e.setupType), byEmotion: group((e) => e.emotion) };
+}
+
+const fmtPnl = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function InsightGroup({ title, stats }: { title: string; stats: JournalGroupStat[] }) {
+  return <div className="tnp-journal-insight-group">
+    <h3>{title}</h3>
+    <ul>{stats.map((s) => <li key={s.label}>
+      <b>{s.label}</b>
+      <span>{s.entries} {s.entries === 1 ? "entry" : "entries"}{s.withPnl > 0 ? ` · Win rate ${s.winRate != null ? `${Math.round(s.winRate * 100)}%` : "—"} · Avg P&L ${s.avgPnl != null ? fmtPnl(s.avgPnl) : "—"}` : " · No P&L recorded"}</span>
+    </li>)}</ul>
+  </div>;
+}
+
 export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
   const [query, setQuery] = useState("");
   const [symbol, setSymbol] = useState("");
   const symbols = useMemo(() => [...new Set(entries.map((e) => e.symbolName).filter((s): s is string => Boolean(s)))].sort(), [entries]);
   const ordered = useMemo(() => [...entries].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), [entries]);
   const shown = useMemo(() => filterJournal(ordered, query, symbol), [ordered, query, symbol]);
+  const insights = useMemo(() => journalInsights(shown), [shown]);
   return <section className="tnp-panel" aria-labelledby="journal-title">
     <span className="tnp-eyebrow">REFLECT, IN WRITING</span>
     <h2 id="journal-title">Trading journal</h2>
@@ -52,6 +114,10 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
           <button onClick={() => downloadText("TradingNinjaPro-journal.txt", journalExportText(shown), "text/plain")}>Export {shown.length} {shown.length === 1 ? "entry" : "entries"}</button>
         </div>
         <p role="status">Showing {shown.length} of {entries.length} {entries.length === 1 ? "entry" : "entries"}.</p>
+        {shown.length > 0 && <div className="tnp-journal-insights" aria-label="Journal insights for the entries shown">
+          <InsightGroup title="By setup" stats={insights.bySetup} />
+          <InsightGroup title="By emotion" stats={insights.byEmotion} />
+        </div>}
         {shown.length === 0
           ? <div className="tnp-empty">No entries match this search.</div>
           : <div className="tnp-journal-list">{shown.map((e) => <article key={e.id} className="tnp-journal-entry">
