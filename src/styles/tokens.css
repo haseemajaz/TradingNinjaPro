@@ -35,6 +35,9 @@
   --tnp-buy: #0ecb81;
   --tnp-sell: #f6465d;
   --tnp-warning: #f5b50a;
+  /* TradingView brand blue — the economic-calendar toggle's active
+   * state (v52; single-valued, same in both themes). */
+  --tnp-tv: #2962ff;
 
   /* Shell surfaces (dark). */
   --tnp-bg: #0c1119;
@@ -56,6 +59,7 @@
   --tnp-buy: #0da668;
   --tnp-sell: #ed354b;
   --tnp-warning: #b97d06;
+  --tnp-tv: #2962ff;
 
   /* Shell surfaces (light). */
   --tnp-bg: #f7f8fa;

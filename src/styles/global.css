@@ -34,6 +34,7 @@
    * hard-code the dark values (#0ecb81/#f6465d) in both themes. */
   --color-tnp-buy: var(--tnp-buy);
   --color-tnp-sell: var(--tnp-sell);
+  --color-tnp-tv: var(--tnp-tv);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -228,13 +229,8 @@
   @apply bg-card/80 backdrop-blur-sm border border-border/40 rounded-lg;
 }
 
-/* ─── Elegant tab styles ─────────────────────────────────── */
-.tab-active {
-  @apply text-foreground border-b-2 border-accent;
-}
-.tab-inactive {
-  @apply text-muted-foreground hover:text-foreground/80 border-b-2 border-transparent transition-colors;
-}
+/* The .tab-active/.tab-inactive classes were removed in v52: a
+ * tree-wide census found zero consumers for them. */
 
 /* ─── Legacy compat ──────────────────────────────────────── */
 /* The .pnl-* legacy classes were removed in v51: a tree-wide census

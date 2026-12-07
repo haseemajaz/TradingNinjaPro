@@ -446,7 +446,7 @@ function EconomicCalendar() {
           }}
           className={cn(
             "px-2 py-0.5 rounded text-[11px] font-medium",
-            useTvCalendar ? "bg-[#2962ff] text-white" : "text-muted-foreground hover:bg-secondary",
+            useTvCalendar ? "bg-tnp-tv text-white" : "text-muted-foreground hover:bg-secondary",
           )}
         >
           TradingView Live
