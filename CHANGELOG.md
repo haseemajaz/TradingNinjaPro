@@ -16,6 +16,36 @@
 
 ## Unreleased
 
+### v52 — Refresh, last literals, font subsetting, journal insights (A → B → C → D)
+
+**A — Patch refresh.** Five packages (lockfile): @fontsource/inter and
+@fontsource/jetbrains-mono 5.3.1, @radix-ui/react-slot 1.5.3,
+@radix-ui/react-tooltip 1.4.4, typescript-eslint 8.75.0. TypeScript 7
+remains blocked — 8.75's peer range still caps TypeScript at <6.1,
+re-verified.
+
+**B — Last literals.** The tree's only arbitrary hex utility
+(BottomPanel's `bg-[#2962ff]`, the TradingView calendar toggle) becomes
+the `--tnp-tv` token in both themes; ChartPanel's two `#363a45`
+literals become `PALETTE.chip`; the zero-consumer `.tab-active` /
+`.tab-inactive` classes are removed. A census guard walks the
+component directories so arbitrary hex utilities cannot return
+unnoticed.
+
+**C — Font subsetting.** `main.tsx` imports the latin and latin-ext
+Fontsource files only: built CSS 166.1 → 127.7 KB raw (40.4 → 19.3 KB
+gz), @font-face rules 46 → 14, first load 641.1 → 602.7 KB raw /
+166.5 KB gz. Browsers never downloaded the unused subsets' font
+files; the win is CSS transfer/parse and dist size.
+
+**D — Journal insights.** The journal review panel gains a read-only
+insights strip: per setup type and per emotion — entry count, win
+rate and average P&L, computed over the entries carrying a P&L
+(P&L-less entries are counted, never silently dropped; missing fields
+group under "Unspecified"). Aggregates follow the panel's filtered
+view, like the export. No schema change; editing stays in the
+terminal.
+
 ### v51 — Refresh, one palette, WebKit smoke, 0.5.0 cut (A → B → D → C)
 
 **A — Patch refresh.** Ten packages to their current patches (lockfile):
