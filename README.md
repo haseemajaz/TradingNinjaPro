@@ -9,6 +9,8 @@ account is simulated, and your data never leaves your browser.
 [![CI](https://github.com/haseemajaz/TradingNinjaPro/actions/workflows/ci.yml/badge.svg)](https://github.com/haseemajaz/TradingNinjaPro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**▶ [Try the live demo](https://haseemajaz.github.io/TradingNinjaPro/)** — the current build, published automatically after CI passes. Simulated accounts only; your data stays in your browser.
+
 ![TradingNinjaPro dashboard](docs/screenshot.png)
 
 Built on [OpenCharts](https://github.com/dylanpersonguy/OpenCharts) and

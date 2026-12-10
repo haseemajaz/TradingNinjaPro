@@ -41,3 +41,17 @@ These headers are safe to enforce on day one and are **not** report-only:
 3. When a full pass is clean, rename `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in both files and redeploy.
 4. Re-run the launch checks in `DEPLOY_20I.md`. In particular, confirm the TradingView embeds still load — they are the most likely enforcement casualty.
 5. Keep the policy in version control with the code; a new external integration is not done until its origin is in the table above.
+
+## The GitHub Pages live demo
+
+The public demo at `https://haseemajaz.github.io/TradingNinjaPro/` is
+published by `.github/workflows/deploy-demo.yml` after CI succeeds.
+GitHub Pages cannot set response headers, so neither header file applies
+there and the demo runs without CSP or the hardening headers above. That
+is an accepted trade-off for a simulated-account demo with no credentials
+and no server state; it is not the production posture. A meta-tag CSP was
+assessed and not adopted: it cannot express `frame-ancestors` or
+report-only mode, and a half-policy in the document would drift from the
+header policy this file governs. For a real deployment, use a
+header-capable host (Apache/20i, Netlify, Cloudflare Pages) and follow the
+promotion checklist.
