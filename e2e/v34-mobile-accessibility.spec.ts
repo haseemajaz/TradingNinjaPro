@@ -1,7 +1,14 @@
 import { test, expect } from '@playwright/test';
 
-test('mobile position editor, partial close, full close and alerts navigation', async ({page}) => {
+// v53: these mobile-terminal flows are load-sensitive (the disconnect
+// test hit the 60s config timeout twice under system load in v52's
+// verification, ~3s clean). The bump used to sit inside the first test
+// only; it now covers the whole file — the v46 F7 precedent.
+test.beforeEach(() => {
   test.setTimeout(120_000);
+});
+
+test('mobile position editor, partial close, full close and alerts navigation', async ({page}) => {
   await page.goto('/?mode=demo'); await page.getByRole('button',{name:'Crypto',exact:true}).click();
   await page.getByRole('button',{name:'Open trading panel'}).click();
   let panel=page.locator('.fixed.inset-x-0').last();
@@ -38,7 +45,13 @@ test('mobile close is disabled when the position quote disconnects', async ({pag
   await page.addInitScript(() => {
     type W = Window & { socket?: S; emit?: () => void; drop?: () => void }; const w=window as W;
     class S { onopen:(()=>void)|null=null; onclose:(()=>void)|null=null; onmessage:((e:{data:string})=>void)|null=null; onerror:(()=>void)|null=null; constructor(){w.socket=this;setTimeout(()=>this.onopen?.(),10)} close(){this.onclose?.()} }
-    Object.defineProperty(window,'WebSocket',{value:S});w.emit=()=>w.socket?.onmessage?.({data:JSON.stringify({data:{s:'BTCUSDT',b:'100',a:'101'}})});w.drop=()=>w.socket?.close();
+    Object.defineProperty(window,'WebSocket',{value:S});w.emit=()=>w.socket?.onmessage?.({data:JSON.stringify({data:{s:'BTCUSDT',b:'100',a:'101'}})});
+    // v53: keep the quote fresh on an interval until the drop. Emitting
+    // only on demand raced the app's staleness window: under load the
+    // steps between the freshness check and the BUY click outlived it,
+    // the button stayed disabled, and the click burned the whole test
+    // timeout (observed at both 60s and 120s).
+    const iv=setInterval(()=>w.emit?.(),500);w.drop=()=>{clearInterval(iv);w.socket?.close()};
   });
   await page.route('https://data-api.binance.vision/api/v3/**', route => route.request().url().includes('/klines') ? route.fulfill({json:Array.from({length:100},(_,i)=>[Math.floor(Date.now()/3600000)*3600000-(99-i)*3600000,'100','102','99','101','12'])}) : route.fulfill({json:{bidPrice:'100',askPrice:'101'}}));
   await page.goto('/');await page.getByRole('button',{name:'Crypto',exact:true}).click();
