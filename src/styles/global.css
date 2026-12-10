@@ -113,26 +113,26 @@
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
-    --primary: 168 80% 38%;
+    --primary: 168 80% 28%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222.2 84% 4.9%;
     --muted: 210 40% 93%;
     --muted-foreground: 215 20% 38%; /* v35: was 47% — darkened for AA on light surfaces */
-    --accent: 168 80% 38%;
+    --accent: 168 80% 28%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 168 80% 38%;
+    --ring: 168 80% 28%;
     --radius: 0.5rem;
-    --success: 160 84% 35%;
-    --warning: 38 92% 45%;
-    --buy: 156 85% 35%; /* canonical light #0da668 (v51: one palette) */
-    --sell: 353 84% 57%; /* canonical light #ed354b */
+    --success: 160 84% 27%;
+    --warning: 38 92% 32%;
+    --buy: 156 85% 27%; /* canonical light #0a7f51 (v53: darkened for WCAG AA) */
+    --sell: 353 84% 47%; /* canonical light #dd132b (v53: AA) */
     --panel-header: 210 40% 96%;
-    --glow: 168 80% 38%;
+    --glow: 168 80% 28%;
   }
 
   * {

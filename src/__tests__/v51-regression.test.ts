@@ -32,8 +32,8 @@ describe("v51 bundle B: one buy/sell palette", () => {
     const css = read("..", "styles", "global.css");
     // Dark first, light second (file order: the :root dark block precedes
     // the light override block).
-    expect(channels(css, "buy")).toEqual([hexToHslChannels("#0ecb81"), hexToHslChannels("#0da668")]);
-    expect(channels(css, "sell")).toEqual([hexToHslChannels("#f6465d"), hexToHslChannels("#ed354b")]);
+    expect(channels(css, "buy")).toEqual([hexToHslChannels("#0ecb81"), hexToHslChannels("#0a7f51")]);
+    expect(channels(css, "sell")).toEqual([hexToHslChannels("#f6465d"), hexToHslChannels("#dd132b")]);
   });
 
   it("the dead .pnl-* legacy classes are gone", () => {

@@ -56,9 +56,12 @@
   --tnp-accent-strong: #0b7a64;
   --tnp-on-accent: #ffffff;
 
-  --tnp-buy: #0da668;
-  --tnp-sell: #ed354b;
-  --tnp-warning: #b97d06;
+  /* v53: darkened from #0da668 / #ed354b / #b97d06 — those measured
+   * 3.15 / 4.03 / 3.50 against white, under WCAG AA for the P&L and
+   * label text they render. These clear 4.5 on white and shell bg. */
+  --tnp-buy: #0a7f51;
+  --tnp-sell: #dd132b;
+  --tnp-warning: #9d6607;
   --tnp-tv: #2962ff;
 
   /* Shell surfaces (light). */
