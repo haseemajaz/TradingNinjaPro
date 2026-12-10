@@ -19,6 +19,23 @@
 
 ## Unreleased
 
+### v54 — Refresh, gate parity, workflow rationalisation, live-demo surfacing (A → B → C → D)
+
+- **A:** @playwright/test 1.66.0, jsdom 31.1.0,
+  @testing-library/user-event 14.6.15. TypeScript 7 remains blocked on
+  typescript-eslint (8.75.0 still caps TS <6.1).
+- **B:** the lint script now carries `--max-warnings=0` exactly as CI
+  runs it, and a `verify` script mirrors the CI sequence locally
+  (audit stays CI-only). Green here means green there.
+- **C:** the inherited deploy workflow (job still named "Verify and
+  build v0.2", duplicating CI, publishing on every push regardless of
+  CI's verdict) now only builds and publishes — Pages site plus the
+  root-path website zip — triggered by CI succeeding on main.
+- **D:** the GitHub Pages live demo is linked from the README, and
+  `docs/security-headers.md` records the honest posture: Pages cannot
+  set headers, so the demo runs without CSP/hardening (accepted for a
+  simulated-account demo; meta-tag CSP assessed, not adopted).
+
 ### v53 — Refresh incl. charts minor, light-theme AA, spec hardening, 0.6.0 cut (A → B → C → D)
 
 - **A:** lightweight-charts 5.3.0 → 5.4.0 (the terminal's core library;
