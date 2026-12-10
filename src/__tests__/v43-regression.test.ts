@@ -31,6 +31,9 @@ describe("v43 prove it + 0.3.0", () => {
     expect(pkg.version).toBe("0.6.0");
     expect(readSrc("TradingNinjaPro.tsx")).toContain(">V0.6</span>");
     expect(readSrc("NinjaDashboard.tsx")).toContain("YOUR RESEARCH DESK / V0.6");
+    // The footer carried a stale v0.3 until the v53 publish prep caught
+    // it in the front-page screenshot — pin it with the other markers.
+    expect(readSrc("TradingNinjaPro.tsx")).toContain("Disciplined by practice. · v0.6");
   });
 
   it("the changelog records each cut, not pending", () => {

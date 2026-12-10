@@ -1,900 +1,120 @@
-# TradingNinjaPro v0.2
+# TradingNinjaPro
 
-An independent, self-hosted charting and practice workspace built on [OpenCharts](https://github.com/dylanpersonguy/OpenCharts). No deposits, brokerage credentials or real-money execution.
+**A self-hosted charting and paper-trading workspace.** Research dashboard,
+multi-asset terminal, local practice accounts, journal with insights,
+strategy planner, backtester and scanner — in one local-first web app.
+No deposits, no brokerage credentials, no real-money execution: every
+account is simulated, and your data never leaves your browser.
 
-## v34 paper-trading, persistence and mobile corrections
+[![CI](https://github.com/haseemajaz/TradingNinjaPro/actions/workflows/ci.yml/badge.svg)](https://github.com/haseemajaz/TradingNinjaPro/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Immediately marketable paper limits reject protection already crossed at the fill midpoint. Drawing edits wait for the selected symbol's stored drawings, and journal writes are serialized within the tab. Mobile position cards now open the existing editor and provide a confirmed close; mobile alerts link to the existing in-session dashboard alerts. The order and position editors received targeted keyboard and label improvements. See the top-level `V34-UPDATE.md` and `VERIFICATION.md` for behavior and limits.
+![TradingNinjaPro dashboard](docs/screenshot.png)
 
-## v33 safety and accessibility corrections
+Built on [OpenCharts](https://github.com/dylanpersonguy/OpenCharts) and
+developed far beyond it: eighteen tagged improvement programmes (v36–v53),
+each audit-driven and test-backed, took the fork from a charting demo to a
+disciplined practice desk. See [CHANGELOG.md](CHANGELOG.md) for the road.
 
-The v33 candidate makes position editing use the position's own fresh quote, makes mobile one-click apply to market orders only, reports drawing-storage failures and serializes same-symbol drawing writes within a tab, updates partial-close P&L immediately, and makes order confirmation keyboard accessible. Paper take-profit gaps use the observed midpoint; the historical backtest retains its separate bar-based model and does not improve target fills on gaps. See the top-level `V33-UPDATE.md` and `VERIFICATION.md` for details and limits.
+## Highlights
 
-## v32 paper-trading corrections
+- **Research dashboard** — up to eight named watchlists, instrument search,
+  favourites, session-health strip (storage ownership, persistence, backup
+  due-nudges), and direct navigation into market workspaces.
+- **Multi-asset terminal** — native crypto charts (Lightweight Charts) with
+  drawing tools, indicators, DOM/order ticket and one-/two-/four-chart
+  layouts; forex, gold & silver and US stocks via display-only TradingView
+  embeds.
+- **Paper accounts that behave** — versioned execution-cost model
+  (commission, slippage, leverage), limit/stop/pending orders, partial
+  closes, position editing, and honest handling of stale or disconnected
+  quotes (trading disables rather than fills on dead prices).
+- **Durable local persistence** — IndexedDB-primary account store with a
+  localStorage mirror, boot reconciliation, cross-tab single-writer locking
+  with a read-only mirror for the second tab, persistent-storage requests,
+  and a recovery screen instead of silent data loss.
+- **Journal with insights** — entries carry setup, emotion, rating, tags
+  and P&L; the dashboard reviews them read-only with search, filters,
+  plain-text export, and win-rate / average-P&L breakdowns by setup and
+  emotion.
+- **Planner, backtester, scanner, alerts** — manual strategy checklists
+  with risk constraints; a historical backtester with cost comparison and
+  period review; a six-pair technical snapshot scanner; price and RSI
+  alerts that fire from any view.
+- **Validated backup/restore** — versioned JSON backups of account,
+  journal, watchlists and plans; invalid or wrong-mode imports are rejected
+  before anything is replaced.
+- **Offline-capable shell** — service-worker precache of the shell and
+  dashboard, installable PWA behaviour, first-load budget enforced in CI
+  (currently ~603 KB raw / ~167 KB gzip).
+- **Accessibility as a gate** — keyboard paths, labelled controls, mobile
+  layouts, reduced-motion support, and a computed WCAG AA contrast guard
+  over the design-token palette in both themes.
 
-The v32 candidate validates tick-rounded pending prices before placement or modification, applies order edits atomically, and fixes stop-order editing. In the TradingNinjaPro application, the positions table and market-order confirmation use the paper engine's midpoint model, and local pending orders can be canceled while market data is disconnected. The midpoint shown before submission is indicative, not a guaranteed fill; historical replay is not live. These paper-specific display and offline-cancel behaviors are opt-in for library users. See the top-level `V32-UPDATE.md` and `VERIFICATION.md` for scope and limitations.
+## Quickstart
 
-## What's new
-
-- **Research dashboard:** up to eight named watchlists, instrument search, favourites and direct navigation to market workspaces.
-- **Multi-chart desk:** saved one-, two- or four-chart layouts using opt-in TradingView embeds. Shared symbol selectors and a common initial timeframe are available. Cursors and timeframe changes inside widgets do not sync; embeds are display-only.
-- **Local practice accounts:** stable account IDs, saved balances, positions, pending orders, fills and closed history. Live and historical-demo accounts use separate saves.
-- **Durable local journal:** journal entries stay attached to the saved account across reloads.
-- **Validated backup/restore:** account, journal, watchlists, chart selections and strategy plans in a versioned JSON backup. Invalid or wrong-mode imports are rejected before account replacement.
-- **Cross-tab protection:** Web Locks allow one writer per origin and data mode. A second tab is blocked from opening that practice account. Browsers without locking use an explicitly temporary session, without automatic shared saves.
-- **Manual strategy planner:** save indicator-rule checklists, timeframe, direction, planning risk/stop/target constraints, review confirmations and notes. Export plans as JSON. The planner is manual; a separate historical backtester evaluates selected rules. No AI predictions or automatic execution.
-- **Crypto technical snapshot:** a manual scan of six pairs using completed 15-minute, 1-hour, 4-hour or daily candles, RSI 14, SMA 20, EMA 50, ATR 14, MACD histogram, one-bar change and 20-bar range. Gapped or invalid history is rejected; stale status refreshes while the page is open. An individual research panel adds close distance from SMA 20, position in the 20-bar high/low range, Bollinger 20/2 bands, relative volume versus the previous 20 bars, 20-bar cumulative return, and per-bar 20-log-return population volatility, with undefined values clearly marked. The volatility is not annualized or a forecast. Range position includes the latest completed bar; it is unavailable for a zero-width range. An optional history-length check compares EMA 50 and RSI 14 against recalculation from the last 50 completed bars; it is not a convergence or accuracy test. The full snapshot JSON export uses format v4 with unrounded values and the new sensitivity field; consumers of earlier schemas need to adapt. Saved filters, RSI thresholds and sorting help explore results; provider errors stay visible. At least one minute between scans. Each request has a nominal 15-second wait limit; successful pairs can still appear if another times out. Timeout does not cancel the underlying provider call: a new scan is blocked while any earlier call for that adapter remains pending, including across dashboard remounts. The guard is not shared across tabs or reloads. Coverage counts all pairs independently of filters; stale is included in analyzed, and UI freshness can age beyond the scan-time export. Historical demo candle timestamps are shifted. Not a trading recommendation or backtest.
-- **Chronological period review:** on demand, compare independent runs over the first 75% and last 25% of the captured completed candle sample (at least 40 bars). The earlier run ends at the split and forcibly closes an open position; the recent run warms indicators with earlier bars, starts flat and accepts signals from its first bar for next-open entry. Runs use the original costs and fixed quantity, regardless of the selected evaluation window or higher-cost comparison. The periods have unequal lengths and need not sum to the full run because positions reset. Each card shows period boundaries, simulated closes, net and average per close, win rate, realised-only drawdown and forced end closes. This is not automatically independent out-of-sample or walk-forward testing; choosing rules after seeing either period introduces bias. Historical results are not predictions. A separate period-comparison JSON can save both runs, the captured OHLCV, split boundary, rules, costs and context; existing results JSON, trade CSV and cost-comparison reports do not contain the split results. The separate file is not an account backup or importable, contains strategy details and market data, and may not replay identically with future code. Protect it and review data-use rights before sharing.
-- **Check a saved period report:** after `npm ci` in `source/`, run `node scripts/verify-period-report.mjs /path/to/period-comparison.json`. This compares stored period boundaries, trade lists and summaries with a replay using this source; it does not authenticate the file, verify market data, or prove profitability. It does not import or modify an account.
-
-- **Higher-cost backtest comparison:** after a run, an on-demand comparison re-runs the same completed candles, saved rule snapshot, evaluation boundary and quantity with fee and adverse slippage each doubled, capped at 5% per fill. Zero stays zero. Because slippage changes entry prices and levels, exit timing and later trades can change: this is not simply subtracting extra costs and results need not worsen monotonically. Both outcomes are historical simulations, not forecasts. The comparison does not change the paper account and is not included in the original JSON v4 or trade CSV. A separate `TradingNinjaPro.cost-comparison.v1` JSON report saves both runs, assumptions and the exact completed candle sample with engine label `TradingNinjaPro.backtest-engine.v1`; it includes the plan name but excludes notes and checklist. It is a research report, not an account backup or an importable file. Keep it private and check provider data-use rights before sharing. Re-running later may request a different sample; future code may not reproduce this report exactly.
-- **Trade bar-span review:** the ledger shows the inclusive number of entry-to-exit bars for each simulated close and summarizes the median, longest span and same-bar closes across all trades, regardless of the exit filter. A same-bar close spans one bar; an even-count median averages the middle two spans. Bar opens are not exact fill times, so this is not elapsed holding time. Open-price exits still include the exit bar, as do forced end-of-data closes. Invalid or timeframe-mismatched timestamps make the full summary unavailable rather than silently excluding trades. The JSON v4 and CSV exports are unchanged; retain the JSON for the timeframe and raw trade timestamps.
-- **Backtest outcome distribution:** review the median net close, means of winning and losing closes, and longest consecutive winning and losing streaks. For an even number of closes, the median is the mean of the two middle values. Flat closes end either streak; positive, negative and flat classifications use unrounded net P&L after modeled fees and slippage. The panel includes forced end-of-data closes, is descriptive rather than predictive, and is absent when there are no closes. The v4 JSON and CSV formats are unchanged and retain underlying trades, not these derived statistics.
-- **Drawdown episode landmarks:** the backtest path identifies the peak, first deepest trough and first subsequent recovery to that peak (or shows that it has not recovered). Repeated peaks choose the most recent before the decline; equal deepest declines retain the first trough. All comparisons use unrounded cumulative simulated close P&L and the initial zero baseline. This is a close-count review, not elapsed time, account equity or intratrade risk. The v4 report remains unchanged and retains the underlying trades rather than the derived episode.
-- **Backtest close-by-close path:** a responsive step chart and expandable table show cumulative simulated net P&L after each close, beginning at zero. A below-peak run counts consecutive closes below the cumulative high, including an unfinished run. The horizontal axis is close count, not time; neither the chart nor the run measures account equity or intratrade risk. The v4 JSON retains underlying trades, not the derived path.
-- **Phone focus view:** optionally collapse the navigation and header tools to make room for the workspace; exit focus to restore them. This is temporary and does not change account or market state.
-- **Performance and reviews:** realised P&L, close-record win rate, realised-only drawdown and a reconstructed balance curve; partial closes count separately. Associate a closed record with a saved strategy snapshot and a manual checklist review.
-- **Responsive watchlists:** phone-sized screens show labeled instrument cards with source status and open/remove actions; larger screens retain the table.
-- **Quote ordering and status clarity:** delayed initial snapshots cannot replace a stream update received during the request, including updates queued for rendering. Malformed snapshots are rejected. The status distinguishes fresh stream receipt from displayed prices, which may lag or come from REST. REST request-start time is a local conservative marker, not an exchange timestamp; the provider can still return stale or inaccurate data.
-- **Per-pair feed status:** in live-data practice mode, the selected crypto pair shows its current stream freshness, independent of overall connection activity. The dashboard watchlist also distinguishes unavailable or stale pairs. A reconnect invalidates old connection quotes; new orders and manual closes require a fresh stream quote for that pair. This reflects local receipt time, not a guarantee of data correctness, and order controls can still appear clickable before the gateway rejects an unsafe action. Stops need incoming ticks.
-- **Backtest input review and safe waiting:** the selected crypto plan's rules and model parameters are shown before running; fixed quantity is used instead of the plan's risk percentage. Stop waiting ignores a late response but does not abort the provider request; starting again can send another request. Relevant selected-plan or data-source changes clear the old result and ignore in-flight responses. Notes, checklist and risk percentage do not affect the simulation. This is not a signal or trading advice.
-- **Crypto backtesting:** run saved crypto rules against up to 1,000 completed candles with configurable per-fill fee and slippage assumptions, next-bar entry, stop/target rules and conservative same-bar handling. The full adapter response, including any forming bar, is checked for invalid, future-dated, unordered or gapped candles before incomplete bars are excluded. The results panel shows win rate, average net result, profit factor and realised-only drawdown, warns about small samples and stale history at run time, and labels amounts in USDT. Win rate includes flat closes; profit factor is unavailable without losing closes. Results do not change the paper account and are not predictions. Choose the full sample or recent 25%: the earlier bars warm indicators only and no position carries into the recent window. This is not automatically an independent out-of-sample test and selection bias is possible. Download a version 4 JSON report containing the evaluation boundary, simulated closes, parameters and assumptions; it is not an account backup. Historical demo dates are shifted. The results also group net outcomes by exit reason and provide a filterable, mobile-friendly trade ledger. CSV exports all trade rows with unrounded numeric values and two model-diagnostic flags, not run context; keep the JSON report for instrument, data mode and assumptions. Bar times are candle opens, not exact execution times.
-- **Backtest model sensitivity:** inspect how many exit candles touched both stop and target, and how many stop exits opened strictly beyond the stop. Counts may overlap; entry-bar slippage can produce the latter, so it is not solely a gap count. Per-trade flags and aggregate counts are in JSON v4; two boolean columns are appended to CSV. This describes model assumptions, not execution quality, and does not change simulated fills.
-- **In-session price alerts:** one-shot crypto midpoint thresholds, saved per data mode. Alerts only run while the app is open and receiving fresh ticks; no background delivery. They can trigger immediately or after reconnecting at a gap.
-- **In-session RSI alerts:** one-shot 14-period RSI thresholds on completed crypto candles. Checks run only while the tab is open, visible and not reported offline; the browser signal does not establish connectivity. A check only applies to alerts unchanged since it began. Requests are rate-limited; failures, aged readings and long-running requests are shown. A slow request is not cancelled and can block the single monitor loop. Invalid OHLCV history is rejected. No background, push or email delivery. Historical demo dates are shifted.
-- **Backup preview and safeguards:** validates and previews account counts before restore; size and tree limits reduce oversized-import risk. Backup includes reviews, price and RSI alerts and shared chart controls, but not chart drawings, themes, native chart preferences or third-party widget state. Native crypto drawings have a separate per-pair backup; native chart templates and current native chart settings have separate backups.
-- Branded light/dark responsive UI, cost-aware scenario risk calculator with an optional quantity-versus-modeled-risk and entered-balance check (does not alter paper execution; no guarantee of maximum loss or affordability), closed-trade CSV export, explicit feed labels and stale-quote safeguards.
-
-## Run, test and build
-
-Requires Node.js 20.19+, 22.13+, or 24+ (CI uses Node.js 22).
+Requires Node.js 20.19+, 22.13+, or 24+ (CI uses Node 22).
 
 ```sh
 npm ci
-npm run dev
-npm run typecheck
-npm run lint -- --max-warnings=0
-npm test
-npm run build
+npm run dev        # development server
+npm run build      # production build into dist/
+npm run preview    # serve the production build
 ```
 
-`dist/` is the static website. See [DEPLOY_20I.md](DEPLOY_20I.md). The application package is private to prevent accidental npm publication; upstream package-import examples below retain their original names for reference.
+`dist/` is a static website — deploy it to any static host. The package is
+marked private to prevent accidental npm publication.
 
 ## Data modes
 
-The default native crypto terminal uses public Binance market-data endpoints, without an API key. Six legacy native symbols ending in USD map to **USDT** spot pairs. Paper fills use the bid/ask midpoint, not real exchange matching; the depth ladder is synthetic, and tick-derived current candles/volume are approximations between history refreshes. Region restrictions and provider limits apply; do not circumvent them.
+The native crypto terminal uses public Binance market-data endpoints
+without an API key. Paper fills use the bid/ask midpoint, not real
+exchange matching; the depth ladder is synthetic. Region restrictions and
+provider limits apply; do not circumvent them.
 
-`?mode=demo` selects a separate historical replay account, clearly marked **not live**. Switching modes does not merge accounts. Native chart-session replay controls are hidden in live mode so historical chart replay is not confused with current paper execution.
+`?mode=demo` selects a separate historical replay account, clearly marked
+**not live**. Switching modes does not merge accounts.
 
-Forex, precious metals and US stocks use third-party TradingView embeds. Data and delays depend on the selected provider/exchange; availability is not guaranteed. All multi-chart embeds—including crypto—are display-only, never a raw-price source for our order engine, scanner or backtester. Shared symbol selectors and initial-timeframe controls do not synchronize internal widget actions. Branding and attribution must remain visible. Review provider commercial-display terms and your privacy/cookie policy before production launch.
+Forex, precious metals and US stocks use third-party TradingView embeds —
+display-only, never a raw-price source for the order engine, scanner or
+backtester. Branding and attribution must remain visible; review provider
+terms before production use.
 
-## Storage, backups and risk limitations
+## Storage, backups and limits
 
-- Browser-local data is not a login, server account or cloud sync. Clearing site data or changing origin (domain/subdomain/protocol) loses access to that origin's saves. Export before moving from the GitHub Pages preview to your 20i domain.
-- Backups include private notes and simulated financial history. Keep them private; never commit them to the public repository.
-- Account backups exclude chart drawings, theme, native chart preferences and third-party widget state. Native crypto drawings can be exported and restored separately per pair from the dashboard; these drawings are shared between data modes. Native chart templates and current native chart settings can also be exported and restored separately; disable template autosave first. Settings backups cover appearance, overlays, drawing behavior and enabled plugins, and exclude indicators, timeframes, template linkage, theme and third-party widget state. Close other app tabs before restoring. The old v0.1 account-scoped journal is not automatically migrated.
-- Backup imports are capped at 4 MB. Account arrays and planner/list counts are bounded. Full or blocked browser storage is reported; export before history grows too large and reset financial history when needed.
-- Restored positions are initially marked at entry, and quotes are never restored. Fresh provider ticks are required. Stops and pending orders do not run while the browser is closed, suspended or disconnected. They may trigger at a gap when ticks resume; no offline fills are invented.
-- Local files are editable and not tamper-proof. Never use this account state as proof of trading performance or as a basis for payouts.
-- The planner is a manual checklist; linked reviews are manual and attached after a close. The backtester is separate, crypto-only and uses fixed units, fee/slippage assumptions, no borrowing or funding costs, and no mark-to-market drawdown. Input bounds are not recommendations. No strategy is claimed profitable. No broker connection, automatic execution, background alerts, cloud sync, AI service, fundamentals feed or full-market stock scanner is included.
+- Browser-local data is not a login or cloud sync. Clearing site data or
+  changing origin loses access to that origin's saves — export a backup
+  before moving domains.
+- Backups contain private notes and simulated financial history. Keep them
+  private; never commit them to a public repository.
+- Stops and pending orders do not run while the browser is closed,
+  suspended or disconnected. They may trigger at a gap when ticks resume;
+  no offline fills are invented.
+- Local files are editable and not tamper-proof. Never use this account
+  state as proof of trading performance or as a basis for payouts.
+- No broker connection, automatic execution, background alerts, cloud sync
+  or AI service is included. Nothing here is a trading recommendation.
+
+## Development
+
+```sh
+npm run typecheck
+npm run lint
+npm test                 # unit suite (Vitest)
+npm run test:coverage    # coverage with enforced floors
+npm run test:e2e         # Playwright, dev server (Chromium)
+npm run test:e2e:prod    # Playwright, production build (Chromium + WebKit)
+npm run check:size       # first-load budget
+```
+
+Current state (v0.6.0): 571 unit tests, 31 dev e2e specs, production smoke
+suite on both browser engines, coverage floors ratcheted in
+`vitest.config.ts`. CI runs the full gate on every push.
 
 ## Licensing
 
-Original MIT `LICENSE` and `NOTICE` remain intact. TradingView Lightweight Charts and adapted plugins retain Apache-2.0 obligations and attribution. Compiled deployments contain `LICENSE.txt`, `NOTICE.txt` and `THIRD_PARTY_LICENSES.txt`. TradingNinjaPro is not affiliated with TradingView, Binance or the products that inspired its workflow direction.
-
----
-
-## Upstream documentation (original project)
-
-The following describes upstream OpenCharts, not every modification or data mode in TradingNinjaPro. The sections above take precedence for this fork.
-
-<div align="center">
-
-# 📈 OpenCharts
-
-**An open-source trading terminal that runs entirely in your browser — no backend to run, no signup, no API keys.**
-
-Advanced charting · full drawing-tool suite · 8 indicators · session replay · watchlist · depth-of-market · order ticket · built-in paper-trading engine, seeded with **real** market history.
-
-[![CI](https://github.com/dylanpersonguy/OpenCharts/actions/workflows/ci.yml/badge.svg)](https://github.com/dylanpersonguy/OpenCharts/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)](https://nodejs.org)
-
-**[▶ Live demo](https://dylanpersonguy.github.io/OpenCharts/)** · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
-
-![OpenCharts trading terminal](docs/screenshot.png)
-
-</div>
-
----
-
-## Table of contents
-
-- [What is OpenCharts?](#what-is-opencharts)
-- [Features](#features)
-- [Quick start](#quick-start)
-- [What's real and what's simulated](#whats-real-and-whats-simulated)
-- [How it works](#how-it-works)
-- [Built on Lightweight Charts](#built-on-lightweight-charts)
-- [Project structure](#project-structure)
-- [Building on OpenCharts](#building-on-opencharts)
-- [Refreshing the bundled market data](#refreshing-the-bundled-market-data)
-- [Integrating OpenCharts](#integrating-opencharts)
-- [Adding instruments](#adding-instruments)
-- [Configuration](#configuration)
-- [Scripts](#scripts)
-- [Tech stack](#tech-stack)
-- [Known limitations](#known-limitations)
-- [Contributing](#contributing)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
-
----
-
-## What is OpenCharts?
-
-OpenCharts is a self-contained **trading terminal UI**. Open it and you land
-straight in the terminal: a candlestick chart with a TradingView-style drawing
-toolbar, indicators, a watchlist, a depth-of-market ladder and an order ticket —
-all wired to an **in-browser paper-trading engine** funded with $100,000.
-
-There is **no server to run**. The session is seeded with *genuine* historical
-OHLC pulled from Binance's public klines endpoint at build time, and a tick
-stream is replayed forward from the present, so the chart and prices move like a
-live feed while you place and manage paper trades.
-
-It's useful as:
-
-- A **standalone charting / paper-trading app** you can host on any static host.
-- A **reference terminal UI** you can point at your own market-data and trading
-  backend — implement one adapter interface, no fork required
-  (see [Integrating OpenCharts](#integrating-opencharts)).
-- A **learning sandbox** for charting, technical drawing and order management.
-
-The codebase was extracted from a closed-source prop-trading platform, so a few
-panels are gated off or stubbed rather than removed — those are called out
-explicitly below rather than advertised as features.
-
-**This is a community project.** The goal is a genuinely open trading terminal
-interface — beautiful charts, a deep drawing toolkit, and enough customizability
-that you can bend it into your own terminal instead of fighting it. It is
-deliberately small, dependency-light and backend-agnostic so that anyone can
-clone it, understand it in an afternoon and extend it. Contributions of every
-size are welcome, from a new indicator or drawing tool to an exchange adapter,
-a theme, a bug report or a docs fix — see
-[Building on OpenCharts](#building-on-opencharts) and
-[Contributing](#contributing).
-
-## Features
-
-### 📊 Charting
-- Candlestick chart powered by [`lightweight-charts`](https://github.com/tradingview/lightweight-charts) v4 with custom plugins.
-- Timeframes **1m → 1w** (1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w), up to 1000 bars per
-  timeframe (fewer where the exchange has less history, e.g. 461 weekly bars).
-- Volume histogram, OHLC legend, live bid/ask price lines, crosshair and bar countdown.
-- Toggleable chart plugins: crosshair highlight, session highlighting, session
-  breaks, bands indicator, OHLCV tooltip and delta (multi-touch) tooltip.
-- Chart settings dialog, right-click context menu, per-symbol preferences and
-  saveable **chart templates** — all persisted to `localStorage`.
-
-### 📐 Indicators
-SMA, EMA, RSI, MACD, Bollinger Bands, ATR, Stochastic and VWAP, added from the
-toolbar and removable individually or in bulk from the chart context menu.
-
-### ✏️ Drawing tools
-- Draggable, hideable tool rail grouped into **Lines** (trend line, ray, extended
-  line, horizontal, vertical, parallel channel), **Fibonacci** (retracement,
-  extension), **Shapes** (rectangle, ellipse, triangle, arrow), **Trade**
-  (long position, short position, measure) and **Text**.
-- Position tools show risk, R:R and position size against live account equity;
-  trend lines show Δprice / Δ% / bar count while being drawn or selected.
-- Per-object styling (color, width, line style, labels) with a TradingView-style
-  text editor, magnet mode (off / weak / strong snapping to OHLC), Shift for 45°
-  angle snapping and multi-select, and keyboard shortcuts (`Alt+H`, `Alt+T`,
-  `Alt+F`, `Alt+R`, `Alt+M`).
-- An **object tree** panel to select, toggle and delete drawings.
-- **Line-cross alerts**: enable an alert on a horizontal line or trend line and
-  the chart fires an in-session toast + sound when the mid price crosses it
-  (in-session only — nothing is persisted or delivered offline).
-- Drawings persist per symbol in `localStorage` and survive reloads.
-
-### 📋 Watchlist · DOM · order ticket
-- **Watchlist** with live prices across all bundled instruments.
-- **Depth-of-market ladder** around the live mid price.
-- **Order ticket**: market / limit / stop tickets with volume presets,
-  take-profit and stop-loss, one-click trade mode and an order confirmation
-  dialog. See [what's simulated](#whats-real-and-whats-simulated) for how
-  limit/stop tickets currently behave.
-- **Positions / Orders / Trade History** tabs with modify, close, partial close
-  and close-all, plus **Calendar** (TradingView embed) and **News** tabs.
-- Drag stop-loss / take-profit levels directly on the chart.
-- Trade execution sound (mutable), connection indicator, market-closed banner
-  and a dedicated mobile trading panel for narrow screens.
-
-### ⏯️ Session replay
-- Replay the charted symbol's 1-minute history with play / pause / stop, speeds
-  from 0.5× to 10×, and a scrubber to seek anywhere in the session.
-- Bars are revealed progressively as the cursor advances, and trades you closed
-  during the replayed window appear as markers.
-- Entirely client-driven — the clock runs in the browser off the bundled data.
-
-### 📓 Trade journal
-- Log entries per trade with notes, tags, an emotion and a rating, filterable by
-  symbol and scoped to the account. Entries persist in `localStorage`.
-
-### 💵 Built-in paper trading
-- $100,000 starting balance, 100× leverage, no commission or swap.
-- **Market, limit and stop orders** with a real lifecycle: market fills at the
-  current price, limit and stop orders rest as `PENDING` and trigger when a tick
-  crosses them (limits get price improvement, stops take the slippage).
-- Orders are validated before they reach the book — size, price, stop placement
-  and free margin — and rejections explain themselves.
-- Positions are **marked to market on every tick** with running P&L.
-- Stop-loss / take-profit are evaluated automatically and close positions when hit.
-- Account equity, balance, used and free margin update in real time.
-
-### 🛰️ Real market data, no backend
-- Bundled OHLC is **real** historical data fetched at build time — no random walks.
-- A replay feed streams those closes forward from "now" so the terminal feels live.
-- Everything runs client-side — deploy it as a static site.
-
-## Quick start
-
-### Use it in your app
-
-> **Not on npm yet.** The package is ready to publish but has not been
-> released. Until it is, build the tarball from a clone and install that:
->
-> ```bash
-> npm install && npm run build:lib && npm pack
-> # then, in your app:
-> npm install /path/to/OpenCharts/dylanpersonguy-opencharts-0.3.0.tgz
-> ```
->
-> Once it is published, this becomes:
-
-```bash
-npm install @dylanpersonguy/opencharts
-```
-
-```tsx
-import { OpenChartsProvider, Terminal } from "@dylanpersonguy/opencharts";
-import { createDemoAdapter } from "@dylanpersonguy/opencharts/demo";
-import "@dylanpersonguy/opencharts/style.css";
-
-export function TradingScreen() {
-  return (
-    <div style={{ height: 640 }}>
-      <OpenChartsProvider adapter={createDemoAdapter()}>
-        <Terminal />
-      </OpenChartsProvider>
-    </div>
-  );
-}
-```
-
-That runs the full terminal against the bundled demo data — nothing else to
-configure. Swap `createDemoAdapter()` for your own adapter to point it at a real
-backend ([Integrating OpenCharts](#integrating-opencharts)). React 18.2+ is the
-only peer dependency; the stylesheet is precompiled, so your app does not need
-Tailwind.
-
-### Run this repository
-
-> Requires **Node 20.19+, 22.13+, or 24+**.
-
-```bash
-npm install
-npm run dev
-```
-
-Open the printed local URL (e.g. `http://localhost:5173`). The app boots straight
-into a session with a funded paper account — pick a symbol from the watchlist,
-set a size in the order ticket, and go long or short.
-
-To build for production:
-
-```bash
-npm run build      # outputs to dist/
-npm run preview    # serve the production build locally
-```
-
-## What's real and what's simulated
-
-OpenCharts is a paper terminal, and being precise about this matters more than
-marketing copy:
-
-| Piece | Status |
-| --- | --- |
-| OHLC history (6 crypto pairs × 8 timeframes) | **Real** Binance klines, bundled as JSON |
-| Tick feed | **Real** 1m closes, replayed every 600 ms starting at the latest close and reversing at each end of the series (no price jumps) |
-| Bar timestamps | **Shifted** so the last real bar lands on the current period |
-| Bid/ask spread | **Derived** — synthesized around the replayed close |
-| DOM ladder sizes | **Synthetic** — derived deterministically from each price level, so a level's size is stable while price hovers |
-| Order fills, positions, P&L, margin | Real arithmetic against the in-browser engine |
-| Limit / stop orders | **Rest as PENDING** until a tick crosses their trigger, then fill — limits at their price or better, stops at the market that triggered them |
-| Order modify / cancel | Real, and restricted to pending orders |
-| Order validation | Real — quantity, price, side, stop placement, protective-level side and free margin are all checked, with the reason surfaced in a toast |
-| News tab | **Placeholder headlines**, labelled "Sample data" in the UI and attributed to no real outlet |
-| Economic calendar tab & technical-analysis gauge | TradingView embed widgets — real data, loaded from TradingView's CDN. The calendar has a toggle to a **sample** table, labelled as such |
-| Trade journal | **Working** — entries persist to `localStorage`, scoped per account |
-| Session replay | **Working** — plays the bundled 1m history for the charted symbol with play/pause/speed/seek |
-| Trade calculator | Present in the code but never mounted |
-| Account state (balance, positions, orders) | In-memory — **resets on reload** |
-| Drawings, chart prefs, templates, sound mute | Persisted in `localStorage` |
-
-## How it works
-
-The UI is **backend-agnostic**. It talks to an internal `api` / `wsClient` pair,
-and those resolve against whichever `OpenChartsAdapter` is installed. The
-bundled demo backend is simply the adapter that ships by default:
-
-```
-                ┌─────────────────────────────────────────────────────────┐
-                │                    Terminal UI                          │
-                │     Chart · OrderTicket · DOM · Watchlist · …           │
-                └─────────────┬─────────────────────────────┬─────────────┘
-                              │ api.*                       │ wsClient.subscribe()
-                ┌─────────────▼─────────────┐ ┌─────────────▼─────────────┐
-                │   services/api.ts         │ │   services/ws.ts          │
-                │   (internal facade)       │ │   (adapter events →       │
-                │                           │ │    terminal channels)     │
-                └─────────────┬─────────────┘ └─────────────┬─────────────┘
-                              │                             │
-                ┌─────────────▼─────────────────────────────▼─────────────┐
-                │   OpenChartsAdapter  (adapter/types.ts)                 │
-                │   marketData · trading? · storage?                      │
-                │   installed by <OpenChartsProvider adapter={…}>         │
-                └─────────────┬───────────────────────────────────────────┘
-                              │ default: createDemoAdapter()
-                ┌─────────────▼───────────────────────────────────────────┐
-                │   adapter/demo.ts  →  services/demo/                    │
-                │   engine.ts    paper trading (positions, P&L, SL/TP)    │
-                │   feed.ts      replays real ticks as a live stream      │
-                │   candles.ts   serves bundled OHLC (shifted to now)     │
-                │   bus.ts       in-process pub/sub                       │
-                │   instruments.ts / data/   real OHLC + symbol specs     │
-                └─────────────────────────────────────────────────────────┘
-```
-
-- **`services/api.ts`** — the internal facade every component reads and writes
-  through. Each method resolves against the installed adapter, mapping the
-  small public `OpenChartsAdapter` contract onto the calls the UI makes.
-- **`services/ws.ts`** — subscribes to the adapter's market-data and trading
-  streams and republishes them on the four channels the terminal consumes
-  (`market-data`, `positions`, `orders`, `account`). It also owns the
-  connection lifecycle.
-- **`adapter/demo.ts`** — the bundled backend expressed through the public
-  contract, and the reference implementation for writing your own.
-- **`services/demo/engine.ts`** — the paper-trading engine and single source of
-  truth for the demo account, positions and orders. It marks positions to
-  market on every tick.
-- **`services/demo/feed.ts`** — replays the bundled 1-minute closes for every
-  symbol as a forward-moving tick stream, every 600 ms, and drives
-  `engine.mark()`.
-- **`services/demo/candles.ts`** — serves the bundled history, time-shifted so
-  the most recent bar aligns to "now" (OHLC values stay real; only the timeline
-  is normalized).
-
-Because the UI only ever sees `api` and `wsClient`, swapping the demo for a real
-backend is a matter of installing a different adapter — **no UI component
-changes**.
-
-## Built on Lightweight Charts
-
-OpenCharts is **built on top of TradingView's
-[Lightweight Charts™](https://github.com/tradingview/lightweight-charts)**
-(`lightweight-charts` `^4.2.0`, resolved to 4.2.3 in the lockfile, which in turn
-pulls in `fancy-canvas`, MIT). The chart canvas, series, panes, price scales,
-crosshair and time axis are all
-Lightweight Charts. OpenCharts is the terminal *around* it: the drawing engine
-(`src/lib/chart-plugins/drawing-tools/`), the indicator layer, the series
-primitives, and the panels, order flow and paper engine that surround the chart.
-
-Several plugins under `src/lib/chart-plugins/` (`plugin-base.ts`, `tooltip/`,
-`delta-tooltip/`, `session-highlighting/`, `session-breaks/`,
-`bands-indicator/`, `highlight-bar-crosshair/`, `helpers/`) are adapted from the
-`plugin-examples` shipped in the Lightweight Charts repository, and carry that
-project's license.
-
-### Licensing — read this before you fork or deploy
-
-- **Lightweight Charts is open source under the
-  [Apache License 2.0](https://github.com/tradingview/lightweight-charts/blob/master/LICENSE)** —
-  free for commercial use, but Apache 2.0 comes with conditions.
-- **Attribution is required.** TradingView's terms state that you must add the
-  attribution notice from their `NOTICE` file and a link to
-  <https://www.tradingview.com/> on the page of your site or app that users see.
-  The notice reads:
-
-  ```
-  TradingView Lightweight Charts™
-  Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/
-  ```
-
-- **OpenCharts satisfies this via the chart's built-in attribution logo.** The
-  `attributionLogo` layout option defaults to `true` and this project never
-  overrides it, so the TradingView link renders on the chart pane. **Do not set
-  `attributionLogo: false` unless you place the notice and link somewhere else
-  users can see.** The option is set (or, here, left alone) where the chart is
-  created in [`src/pages/trading/ChartPanel.tsx`](src/pages/trading/ChartPanel.tsx).
-- **Keep the notice when you redistribute.** Apache 2.0 requires that you pass
-  along the license and notice with any copy or derivative — that includes the
-  adapted plugin code in `src/lib/chart-plugins/`.
-- **OpenCharts' own code is MIT** (see [LICENSE](LICENSE)). MIT and Apache 2.0
-  are compatible, so a build that combines them is fine — you just have to honor
-  Apache 2.0's attribution and notice terms for the chart portion.
-
-None of this is legal advice; if you are shipping commercially, read the license
-yourself.
-
-## Project structure
-
-```
-src/
-├─ index.ts                 # the package's main entry (provider, terminal, panels, types)
-├─ demo.ts                  # the "/demo" entry: createDemoAdapter()
-├─ notifications.ts         # onNotification(), the public notification stream
-├─ main.tsx                 # hosted-demo entry: mounts Root, chunk-reload guard
-├─ Root.tsx                 # hosted-demo root: installs an adapter, renders <Terminal />
-├─ vendor/                  # types inlined from the original platform's shared package
-├─ pages/
-│  ├─ TradingPage.tsx       # the default layout, composed from the panels
-│  └─ trading/              # chart, toolbars, order panel, DOM, watchlist,
-│                           #   drawing rail, object tree, replay HUD/scrubber,
-│                           #   news overlay, indicators, challenge levels
-├─ lib/
-│  ├─ chart-plugins/        # lightweight-charts plugins used by the chart
-│  │  ├─ drawing-tools/      #   manager, renderers, hit-testing, geometry, alerts
-│  │  ├─ delta-tooltip/ tooltip/ highlight-bar-crosshair/
-│  │  └─ session-breaks/ session-highlighting/ bands-indicator/
-│  ├─ indicators.ts         # SMA/EMA/RSI/MACD/BOLL/ATR/STOCH/VWAP
-│  ├─ livePnl.ts            # live P&L / price math shared by the tables
-│  └─ utils.ts
-├─ components/              # dialogs, mobile panel, TradingView embeds, ui primitives
-├─ hooks/                   # drawings, chart prefs, trader prefs, trade sound…
-├─ terminal/               # composable terminal pieces
-│  ├─ context.tsx          #   <TerminalProvider>: the state the panels share
-│  ├─ panels.tsx           #   <Chart>, <OrderTicket>, <Positions>, …
-│  ├─ use-terminal.ts      #   useTerminal(), for panels you write yourself
-│  └─ Terminal.tsx         #   the full terminal in its default layout
-├─ adapter/                # the public integration surface
-│  ├─ types.ts             #   the OpenChartsAdapter contract
-│  ├─ provider.tsx         #   <OpenChartsProvider adapter={...}>
-│  ├─ registry.ts          #   the installed adapter, read by api / wsClient
-│  ├─ demo.ts              #   the bundled backend, as a reference adapter
-│  └─ conformance.ts       #   a test suite adapter authors can run
-├─ services/
-│  ├─ api.ts                # internal facade, resolves against the adapter
-│  ├─ ws.ts                 # adapter events → the terminal's channels
-│  ├─ replay.ts             # session-replay buffer and transport state
-│  ├─ toast.ts              # notification stream behind onNotification()
-│  ├─ api/                  # legacy HTTP clients from the original platform;
-│  │                        #   chart-templates.ts is localStorage-backed and live
-│  ├─ queries.ts            # TanStack Query hooks
-│  ├─ store.tsx             # zustand stores (auth + trading state)
-│  ├─ schemas.ts            # zod schemas / shared types
-│  └─ demo/                 # engine, feed, candles, bus, instruments, bundled data
-├─ __tests__/               # Vitest unit tests
-└─ styles/
-scripts/
-└─ fetch-demo-data.mjs      # refresh the bundled real OHLC
-```
-
-## Building on OpenCharts
-
-Everything below is a real extension point in the code, not a roadmap. `npm run
-typecheck` and `npm run test` are the two gates; TypeScript runs in `strict` mode
-with `noUncheckedIndexedAccess` and `noUnusedLocals`, and `@/` resolves to
-`src/`.
-
-### Add an indicator
-
-1. Write the pure calculation in [`src/lib/indicators.ts`](src/lib/indicators.ts)
-   (they take candles and return `{ time, value }[]` — copy `sma` or `rsi`).
-2. Add the type to the `IndicatorType` union and an entry to
-   `INDICATOR_REGISTRY` (`label`, `pane: "overlay" | "below"`, `defaultParams`,
-   `color`). The toolbar menu renders straight from the registry.
-3. Render it in [`src/pages/trading/useIndicators.ts`](src/pages/trading/useIndicators.ts),
-   which creates and disposes the Lightweight Charts series per active indicator.
-
-### Add a drawing tool
-
-The drawing engine is custom and lives in
-[`src/lib/chart-plugins/drawing-tools/`](src/lib/chart-plugins/drawing-tools/).
-A new tool touches five places:
-
-| File | What you add |
-| --- | --- |
-| `pages/trading/constants.ts` | the tool name in the `DrawingTool` union and any new fields on `DrawingLine` |
-| `drawing-tools/manager.ts` | a branch in `buildNew()` that turns anchor points into a `DrawingLine`, plus the single-click list in the pointer handler if it is a one-click tool |
-| `drawing-tools/renderers.ts` | a `case` in the render switch that paints it |
-| `drawing-tools/hit-test.ts` | a `case` so it can be selected and dragged |
-| `pages/trading/DrawingToolRail.tsx` | the rail button, icon and group |
-
-`geometry.ts` holds the shared math, `types.ts` the resolved (pixel-space)
-shapes. Drawings are plain JSON, so anything you add persists automatically.
-
-### Add a chart plugin
-
-Extend `PluginBase` from
-[`src/lib/chart-plugins/plugin-base.ts`](src/lib/chart-plugins/plugin-base.ts)
-(the Lightweight Charts `ISeriesPrimitive` contract: pane views + renderers),
-attach it where the other primitives are attached in `ChartPanel.tsx`, then add
-it to the plugin list in `ChartToolbar.tsx` so it gets a toggle. The existing
-six plugins are the reference implementations.
-
-### Indicators are pure and covered
-
-`lib/indicators.ts` holds plain functions over candle arrays, with
-[49 tests](src/__tests__/indicators.test.ts) pinning the maths (including the
-degenerate cases: flat series, zero-range windows, zero-volume bars and invalid
-periods). Add an indicator there and the guards apply automatically.
-
-### Quality gates
-
-All seven are expected to pass before a PR, and all seven pass on `main`:
-
-```bash
-npm run typecheck      # tsc --noEmit, strict, zero errors
-npm run lint           # ESLint 9 flat config, zero errors *and* zero warnings
-npm run test           # Vitest — 200 tests
-npm run build          # production bundle
-npm run check:size     # first-load payload budget
-npm run build:lib      # the npm package; fails if any CSS escapes the scope
-npm run check:package  # the built package matches its exports
-```
-
-GitHub Actions runs all seven on every pull request (`.github/workflows/ci.yml`),
-with lint under `--max-warnings=0`. The size gate exists because the first-load
-payload was 4.94 MB before the candle data was made lazy — see
-[`scripts/check-bundle-size.mjs`](scripts/check-bundle-size.mjs).
-
-The paper engine is the part worth breaking carefully — its order lifecycle,
-margin maths and rounding are covered in
-[`src/__tests__/engine.test.ts`](src/__tests__/engine.test.ts).
-
-### Where state lives
-
-- **Zustand** (`services/store.tsx`) — auth and trading state (symbols, accounts,
-  selected symbol, live ticks).
-- **TanStack Query** (`services/queries.ts`) — everything fetched through `api`,
-  keyed by `queryKeys`.
-- **The channel bus** (`services/demo/bus.ts`) — `services/ws.ts` republishes
-  adapter events on the `market-data`, `positions`, `orders` and `account`
-  channels; `components/MarketDataBridge.tsx`, mounted by the provider, is the
-  single place they land in React.
-- **`localStorage`** — drawings (`oc_drawings_<SYMBOL>`), chart templates
-  (`oc_chart_templates`), chart and trader preferences (`trader_prefs`, scoped
-  per user id) and the sound mute flag (`tradeSoundMuted`). Chart preference
-  changes broadcast a `chart-preferences-updated` window event rather than
-  going through a store.
-
-### Gotchas worth knowing
-
-- **`api` is typed exactly.** [`services/api.ts`](src/services/api.ts) is a
-  plain object with real signatures, so calling a method it does not implement
-  is a compile error. New backend capabilities belong in the adapter contract
-  (`adapter/types.ts`) first, then a facade method that maps onto it.
-- **Candle data loads lazily.** `services/demo/candles.ts` imports each
-  `<SYMBOL>_<tf>.json` on demand, so `getHistory` is async and the feed primes
-  the 1m series before it starts ticking.
-- **Never touch `localStorage` directly** — use
-  [`lib/safe-storage.ts`](src/lib/safe-storage.ts). Raw access throws in private
-  mode, when site data is blocked, and on quota exhaustion.
-- **`REPLAY_ENABLED`** in `pages/trading/constants.ts` still gates the replay
-  HUD and scrubber, should you want them off.
-- **Dates are local, not UTC.** Use `toLocalDateString()` from `lib/utils.ts`;
-  `toISOString().slice(0, 10)` is a different day for most of the world and put
-  the replay picker on a day with no data.
-- **React runs in `StrictMode`**, so chart effects mount twice in development —
-  every series, primitive and subscription needs a working cleanup path.
-- **The demo engine is in-memory.** Anything you want to survive a reload has to
-  be written to `localStorage` (or a backend you wire up yourself).
-
-## Refreshing the bundled market data
-
-The demo OHLC lives in `src/services/demo/data/` as JSON, fetched from the public
-**Binance klines** endpoint (no API key required):
-
-```bash
-node scripts/fetch-demo-data.mjs
-```
-
-This re-pulls up to 1000 bars per symbol per timeframe and rewrites the bundled files
-plus `data/manifest.json`. The candles are genuine market history — OpenCharts
-never ships synthetic OHLC.
-
-## Integrating OpenCharts
-
-**You do not fork OpenCharts to use your own data.** Implement one interface,
-hand it to the provider, and the whole terminal — chart, order ticket, positions,
-replay — runs against your backend.
-
-```tsx
-import { OpenChartsProvider, Terminal, type OpenChartsAdapter } from "@dylanpersonguy/opencharts";
-
-const adapter: OpenChartsAdapter = {
-  name: "my-broker",
-  marketData: {
-    getSymbols: () => myApi.instruments(),
-    getCandles: ({ symbol, timeframe, limit, fromMs, toMs }) =>
-      myApi.candles(symbol, timeframe, { limit, fromMs, toMs }),
-    subscribe: (handler) =>
-      myFeed.on("quote", (q) =>
-        handler({ type: "tick", symbol: q.symbol, bid: q.bid, ask: q.ask }),
-      ),
-  },
-};
-
-<OpenChartsProvider adapter={adapter}>
-  <Terminal />
-</OpenChartsProvider>;
-```
-
-That is the minimum: **`marketData` is the only required part.** Add `trading`
-to enable the order ticket and positions, and `storage` to keep a trader's
-drawings, templates and journal with their account instead of their browser.
-
-### The contract
-
-Defined in [`src/adapter/types.ts`](src/adapter/types.ts):
-
-| Group | Required | What it covers |
-| --- | --- | --- |
-| `marketData` | **yes** | `getSymbols`, `getCandles`, `subscribe`, and optionally `getQuote`, `connect`/`disconnect`, `onConnectionChange`, `setSymbolInterest` |
-| `trading` | no | accounts, positions, orders, closed trades, place/modify/cancel, and a `subscribe` for fills and account updates |
-| `storage` | no | a three-method key/value driver for drawings, chart templates and journal entries |
-
-Without `trading`, the terminal runs as a read-only chart and trading calls
-fail with a clear message rather than silently doing nothing.
-
-### Rules the terminal relies on
-
-- **Candle times are seconds, not milliseconds**, and bars come back oldest
-  first.
-- **`toMs` is exclusive.** The chart pages backwards with `fromMs`/`toMs`; an
-  adapter that ignores the window makes scroll-back loop, and one that treats
-  `toMs` as inclusive duplicates a bar per page.
-- **Every method returns a promise and rejects on failure** — never throw
-  synchronously. Rejection messages are shown to the trader as-is, so write
-  them for a human.
-- **`subscribe` returns an unsubscribe function**, and must stop delivering
-  once it is called.
-
-### Verify your adapter
-
-A conformance suite ships with the project and checks the things that fail
-quietly:
-
-```ts
-import { runAdapterConformance } from "@dylanpersonguy/opencharts/conformance";
-
-runAdapterConformance("my-broker", () => createMyAdapter(), { symbol: "BTCUSD" });
-```
-
-Trading checks submit and close orders, so they are opt-in
-(`allowTrading: true`) — **run them against a paper or sandbox gateway only.**
-
-### Compose your own layout
-
-`<Terminal />` is the full terminal in its default arrangement. To put the chart
-in your own dashboard, mount the panels individually instead — each reads what
-it needs from `<TerminalProvider>`, so they stay in sync without prop drilling:
-
-```tsx
-<OpenChartsProvider adapter={myAdapter}>
-  <TerminalProvider>
-    <main><Chart /></main>
-    <aside>
-      <Watchlist />
-      <OrderTicket />
-    </aside>
-    <footer><Positions /></footer>
-  </TerminalProvider>
-</OpenChartsProvider>
-```
-
-| Panel | What it is |
-| --- | --- |
-| `<Chart />` | Candles, indicators, drawing tools, position overlays, replay |
-| `<OrderTicket />` | Market / limit / stop entry with take-profit and stop-loss |
-| `<Positions />` | Open positions with close, partial close and modify |
-| `<Orders />` | Working orders with cancel and modify |
-| `<Watchlist />` | Instruments with live prices |
-| `<DepthLadder />` | Depth ladder around the mid price |
-
-`TerminalProvider` holds only shared *state* — the charted symbol, timeframe,
-account, drawings, positions — plus the confirm and modify dialogs, so every
-composition gets them. Layout is entirely yours. A full example is in
-[`examples/embedded-chart/`](examples/embedded-chart/).
-
-### What the provider handles for you
-
-`<OpenChartsProvider>` is the whole runtime. It installs the adapter, opens the
-market-data stream, loads instruments (and accounts, when the adapter trades),
-and supplies everything the panels depend on — a query cache, tooltips,
-notifications and an error boundary. If the adapter fails to load, it shows the
-error with a retry button instead of a blank screen.
-
-| Prop | Default | |
-| --- | --- | --- |
-| `adapter` | — | Your `OpenChartsAdapter` (required) |
-| `fallback` | "Loading OpenCharts…" | Shown while instruments and accounts load |
-| `queryClient` | its own | Pass yours to share a TanStack Query cache; by default the terminal's stays separate from the host's |
-| `showNotifications` | `true` | Render the built-in notifications |
-| `className` / `style` | — | Applied to the scoping element |
-
-### It will not touch your page
-
-Every rule in `style.css` — Tailwind's reset, utilities and the theme variables —
-is scoped under the `.opencharts` element the provider renders. Your page keeps
-its own fonts, spacing, form controls, tables and scrolling, and a
-[shadcn/ui](https://ui.shadcn.com) theme using the same variable names
-(`--background`, `--primary`, …) is left alone. The build fails if any selector
-escapes the scope.
-
-The terminal fills its container, so **give the parent a height**. For the light
-theme, add the `light` class to `<html>` or to the scoping element.
-
-### Route notifications into your own UI
-
-Order fills, rejections and their reasons, and validation warnings come
-through one stream:
-
-```tsx
-import { onNotification } from "@dylanpersonguy/opencharts";
-
-const stop = onNotification((n) => myToaster.show(n.title, n.message, n.type));
-```
-
-Pair it with `showNotifications={false}` to replace the built-in toasts.
-
-### A worked example
-
-[`examples/binance-adapter/`](examples/binance-adapter/) is a complete live
-adapter for Binance's public API in a single file: REST klines, book-ticker
-websocket streams, reconnect with backoff, composed with the bundled paper
-engine so you can trade live prices risk-free.
-
-```bash
-VITE_ADAPTER=binance npm run dev
-```
-
-It is the same terminal in the screenshot above, with nothing patched — only a
-different adapter installed.
-
-## Adding instruments
-
-Demo instruments are defined in `src/services/demo/instruments.ts` (currently
-BTCUSD, ETHUSD, SOLUSD, BNBUSD, XRPUSD and ADAUSD). To add one:
-
-1. Add a `Symbol` entry (name, tick size, contract size, etc.).
-2. Add its trading pair to the `SYMBOLS` map in `scripts/fetch-demo-data.mjs`.
-3. Run `node scripts/fetch-demo-data.mjs` to fetch and bundle its history.
-
-## Configuration
-
-Everything works with no configuration. Optional environment variables:
-
-| Variable | Effect |
-| --- | --- |
-| `VITE_ADAPTER` | Set to `binance` to run the demo against live Binance prices |
-| `VITE_API_URL` | Base URL used by the legacy HTTP client in `src/services/api/` |
-
-**OpenCharts ships no analytics or telemetry.** Nothing leaves the browser
-except the requests your adapter makes, and the TradingView embeds below.
-
-Note that the Calendar tab and the technical-analysis gauge load TradingView's
-embed scripts from TradingView's CDN — they need no key, but they are third-party
-network requests. Drop those components if you want a strictly offline build.
-
-## Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server |
-| `npm run dev:ci` | Dev server bound to `0.0.0.0:5173` |
-| `npm run build` | Production build to `dist/` |
-| `npm run check:size` | Fail if the first-load payload exceeds its budget (run after `build`) |
-| `npm run build:lib` | Build the npm package into `dist-lib/` (fails if any CSS escapes the scope) |
-| `npm run check:package` | Verify the package matches its `exports` (run after `build:lib`) |
-| `npm run preview` | Preview the production build |
-| `npm run typecheck` | Type-check the project with `tsc` |
-| `npm run test` | Run the Vitest unit tests |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run lint` | ESLint 9 (flat config in `eslint.config.js`) |
-| `node scripts/fetch-demo-data.mjs` | Refresh bundled real OHLC |
-
-## Tech stack
-
-- **React 19** + **TypeScript 5.7** + **Vite 6**
-- **lightweight-charts 4** (+ custom plugins) for the chart
-- **Zustand** for state, **TanStack Query** for caching
-- **Tailwind CSS 3** + **Radix UI** primitives + **lucide-react** icons
-- **Zod** in `services/schemas.ts` as the shared type source (types are inferred
-  from the schemas; nothing is parsed at runtime)
-- **Vitest** + **Testing Library** for tests
-
-The published package has one peer dependency (React 18.2+) and ships ESM, type
-declarations and a precompiled stylesheet. Lint, typecheck and tests run on
-ESLint 9 (flat config, including the React Compiler rule set), TypeScript 5.7
-and Vitest.
-
-## Known limitations
-
-- **Account state is ephemeral** — positions, orders and balance reset on reload.
-  Drawings, chart preferences and templates persist via `localStorage`.
-- **Timeline is normalized** — bundled history is shifted so the latest bar is
-  "now", and the tick replay loops when it reaches the end of the 1m series.
-  OHLC values are real; the timestamps are remapped to feel live.
-- **The DOM ladder is synthetic** — real mid price, simulated depth. There is no
-  order book in the bundled data, so sizes are derived from the price level.
-- **One position per fill.** The engine is hedging-style: a buy and a sell on the
-  same symbol coexist rather than netting off.
-- **Crypto-only demo symbols** out of the box (the data source is Binance). Wire
-  your own adapter for FX, futures or equities.
-- **No news or sentiment integration.** The News tab shows labelled sample
-  items. Components that fabricated market analysis — a sentiment gauge and
-  "STRONG BUY" trade signals derived from a hash of the symbol name — were
-  deleted rather than left for someone to wire up.
-- **Replay covers roughly the last 16 hours.** The session buffer is the bundled
-  1m history for the charted symbol, so picking an earlier date reports an empty
-  session rather than inventing data.
-- **The trade calculator is still unmounted**, and challenge/risk-rule price
-  levels stay inert because the demo account reports no risk limits.
-- **Coverage is logic-first.** The paper engine, indicators, replay, journal,
-  storage, ids, live P&L and the event bus are covered, plus the order ticket
-  and positions table at the component level. The chart itself is verified by
-  driving the running app, not by unit tests. Playwright is a declared dev
-  dependency but no end-to-end specs are checked in.
-- The production `build` runs Vite only; run `npm run typecheck` separately for
-  full type checking.
-
-## Contributing
-
-OpenCharts is a community project and it is open to anyone who wants to make it
-better — there is no core team you need permission from. Issues, pull requests,
-questions and design opinions are all welcome, and small first contributions are
-genuinely useful.
-
-Good places to start:
-
-- **Indicators and drawing tools** — the two most self-contained additions; see
-  [Building on OpenCharts](#building-on-opencharts).
-- **Persistence for the paper account**, so a session survives a reload.
-- **Data adapters** for other exchanges or brokers, written against the
-  `OpenChartsAdapter` contract — [`examples/binance-adapter/`](examples/binance-adapter/)
-  is the template, and the conformance suite tells you when it is right.
-- **Themes and layout customization** — the chart palette lives in
-  `pages/trading/constants.ts` and the design tokens in `tailwind.config.js`.
-- **Finishing or removing the dormant panels** listed under
-  [Known limitations](#known-limitations).
-- **Tests, docs and bug reports** — coverage is thin and every report helps.
-
-[`CONTRIBUTING.md`](CONTRIBUTING.md) covers setup, the CI gates, the layout
-of the codebase and what makes a reviewable PR. Please also read the
-[Code of Conduct](CODE_OF_CONDUCT.md), and report security issues privately via
-[`SECURITY.md`](SECURITY.md) rather than in a public issue.
-
-The one architectural rule: UI code talks to `api` and `wsClient`, never to an
-adapter or the demo layer directly, and backends plug in only through the
-`OpenChartsAdapter` contract. That is what keeps the terminal backend-agnostic.
-
-## Acknowledgements
-
-OpenCharts stands on TradingView's open-source
-[Lightweight Charts™](https://github.com/tradingview/lightweight-charts), which
-renders every chart here, and on the plugin examples shipped in that repository.
-Thank you to TradingView for releasing it under a permissive license.
-
-## License
-
-OpenCharts is released under the **MIT License** — see [LICENSE](LICENSE).
-
-It bundles TradingView's Lightweight Charts™, which is licensed under the
-**Apache License 2.0** and requires that you keep its attribution notice and a
-link to <https://www.tradingview.com/> visible to your users. That notice lives
-in [NOTICE](NOTICE) — keep it with any copy you redistribute. See
-[Built on Lightweight Charts](#built-on-lightweight-charts) for what that means
-in practice before you deploy or redistribute a fork.
+MIT — see [LICENSE](LICENSE). TradingNinjaPro is a fork of
+[OpenCharts](https://github.com/dylanpersonguy/OpenCharts); the original
+copyright and the [NOTICE](NOTICE) file (including TradingView Lightweight
+Charts attribution) remain intact. TradingNinjaPro is not affiliated with
+TradingView, Binance, or the products that inspired its workflow direction.
