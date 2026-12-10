@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { journalInsights, NinjaJournalReview } from "../NinjaJournalReview.tsx";
+import { NinjaJournalReview } from "../NinjaJournalReview.tsx";
+import { journalInsights } from "../lib/journal-review.ts";
 import type { JournalEntry } from "../ninja-workspace.ts";
 
 /**
