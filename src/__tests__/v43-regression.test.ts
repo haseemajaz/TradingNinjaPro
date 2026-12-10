@@ -26,16 +26,17 @@ describe("v43 prove it + 0.3.0", () => {
 
   it("the version is current in the package and the app strings", () => {
     // Written for the 0.3.0 cut (v43); updated at each subsequent cut —
-    // v47 promoted the markers to 0.4.0, v51 to 0.5.0.
+    // v47 promoted the markers to 0.4.0, v51 to 0.5.0, v53 to 0.6.0.
     const pkg = JSON.parse(readProject("package.json")) as { version: string };
-    expect(pkg.version).toBe("0.5.0");
-    expect(readSrc("TradingNinjaPro.tsx")).toContain(">V0.5</span>");
-    expect(readSrc("NinjaDashboard.tsx")).toContain("YOUR RESEARCH DESK / V0.5");
+    expect(pkg.version).toBe("0.6.0");
+    expect(readSrc("TradingNinjaPro.tsx")).toContain(">V0.6</span>");
+    expect(readSrc("NinjaDashboard.tsx")).toContain("YOUR RESEARCH DESK / V0.6");
   });
 
   it("the changelog records each cut, not pending", () => {
     const changelog = readProject("CHANGELOG.md");
-    expect(changelog).toContain("# TradingNinjaPro v0.5.0");
+    expect(changelog).toContain("# TradingNinjaPro v0.6.0");
+    expect(changelog).toContain("## v0.6.0 (10 December 2026)");
     expect(changelog).toContain("## v0.5.0 (6 December 2026)");
     // History is not rewritten by a new cut: earlier headings stand.
     expect(changelog).toContain("## v0.4.0 (26 November 2026)");

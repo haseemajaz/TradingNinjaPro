@@ -1,6 +1,9 @@
-# TradingNinjaPro v0.5.0
+# TradingNinjaPro v0.6.0
 
-> **Versioning note:** 0.5.0 was cut on 6 December 2026, promoting the
+> **Versioning note:** 0.6.0 was cut on 10 December 2026, promoting the
+> v52 candidate (the journal-insights feature, font subsetting, the
+> last colour literals) from `Unreleased` to a named release.
+> 0.5.0 was cut on 6 December 2026, promoting the
 > v48–v50 candidates (the patch refresh, the backup-export awareness and
 > journal-review features, the buy/sell token adoption, the coverage
 > floor ratchet and their browser proof) from `Unreleased` to a named
@@ -15,6 +18,28 @@
 > documents. This release is not deployed.
 
 ## Unreleased
+
+### v53 — Refresh incl. charts minor, light-theme AA, spec hardening, 0.6.0 cut (A → B → C → D)
+
+- **A:** lightweight-charts 5.3.0 → 5.4.0 (the terminal's core library;
+  watched by the full gate), @tanstack/react-query 5.108.7,
+  lucide-react 1.89.0, vite 8.4.2. TypeScript 7 remains blocked on
+  typescript-eslint (8.75.0 still caps TS <6.1).
+- **B:** the light theme's semantic text colours measured under WCAG AA
+  on white (buy 3.15, warning 3.50, sell 4.03; white on the light
+  primary teal 2.81). Hue-held darkening until every pairing clears
+  4.5:1 — tokens light buy `#0a7f51`, sell `#dd132b`, warning
+  `#9d6607`, terminal channel mirrors in lockstep, primary/accent teal
+  deepened so white button labels clear AA. Dark values untouched. A
+  computed-contrast guard pins every pairing.
+- **C:** the load-sensitive mobile spec's timeout bump now covers the
+  whole file, and its quote mock emits on an interval until the drop —
+  the real root cause was a staleness race that burned the whole test
+  budget under load.
+- **D:** 0.6.0 cut — the journal-insights feature shipped on 0.5.0 in
+  v52; the version markers now match the app.
+
+## v0.6.0 (10 December 2026)
 
 ### v52 — Refresh, last literals, font subsetting, journal insights (A → B → C → D)
 
@@ -46,6 +71,8 @@ group under "Unspecified"). Aggregates follow the panel's filtered
 view, like the export. No schema change; editing stays in the
 terminal.
 
+## v0.5.0 (6 December 2026)
+
 ### v51 — Refresh, one palette, WebKit smoke, 0.5.0 cut (A → B → D → C)
 
 **A — Patch refresh.** Ten packages to their current patches (lockfile):
@@ -69,8 +96,6 @@ browser install gains webkit.
 **C — 0.5.0 is cut.** The v48–v50 candidates are promoted to a named
 release (see the v0.5.0 heading below); the version markers moved
 together — package, shell eyebrow, dashboard eyebrow, production spec.
-
-## v0.5.0 (6 December 2026)
 
 ### v50 — Refresh, token adoption, floor ratchet, v49 browser proof (A → B → D → C)
 
@@ -123,7 +148,6 @@ v47 audit as a correction.
 **D — Session health readout.** The Local account panel gains a compact
 strip — ownership, persistence, record size, last saved — assembled
 from the session's existing surfaces.
-
 
 ### v46 — All of the v46 audit, in sequence (A → B → C)
 
@@ -276,8 +300,6 @@ Implements bundles B ("Steady suite") and C ("Release hygiene") from the v42 imp
 - **Dependencies refreshed within ranges**: react-query 5.108, Radix slot/tooltip, Playwright 1.65, @types/react 19.3, testing-library patches. The refresh exposed a latent bug it is better to know about: `scripts/build-lib-css.mjs` imported **esbuild via transitive hoisting** without declaring it, and the refresh's dedupe removed the hoisted copy, breaking the library CSS build. esbuild is now a declared, pinned devDependency (^0.28.2). First load rose 80% → 84% of budget, traced to the Radix minor bumps (vendor-ui +5.2 KB); still 16 points of headroom. Deliberately untouched, each needing its own evaluation: lucide-react 1.x (icon renames possible across 100+ imports) and TypeScript 7.
 - Added `src/__tests__/v42-regression.test.ts` (4 tests). Playwright e2e is still not run (see the versioning rule above). This candidate is not deployed.
 
-
-
 ### Unreleased — v41 candidate (22 November 2026 UTC)
 
 Implements the visual bundle (F7) from the v40 improvement audit: the last raw-palette pockets join the design-token system.
@@ -287,7 +309,6 @@ Implements the visual bundle (F7) from the v40 improvement audit: the last raw-p
 - **The replay UI's orange is the warning token** (ReplayHUD badge/controls, ReplayScrubber progress + thumb); its event dots map to sell/buy/accent. Remaining one-off pockets converted the same way: context-menu and template-delete danger items (destructive), the market-closed banner and the order panel's stale-quote box (warning), and the dashboard news-impact colours (sell/warning/success).
 - **Guarded:** `src/__tests__/v41-regression.test.ts` fails if any raw Tailwind palette class appears in `src/pages` or `src/components`. One deliberate exception: `text-yellow-400` star icons (watchlist favourites, journal ratings) — star gold is pictorial, not theme. Census after this release: **0** off-token palette classes besides those five star usages, down from 74+ at the v40 audit.
 - No behaviour changes: this is class-for-class restyling onto tokens whose dark values sit close to the old palette shades, plus the NewsOverlay prop removal. Playwright e2e is still not re-run (Chromium approval outstanding); token swaps are exactly the kind of change it exists to eyeball, so run `npm run test:e2e` or push before deploying. This candidate is not deployed.
-
 
 ### Unreleased — v40 candidate (21 November 2026 UTC)
 
@@ -299,7 +320,6 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - **Storage visibility completed.** `storageUsage()` now also counts the terminal-local stores (per-symbol drawings, chart templates — the `oc_*` localStorage keys, via a new guarded `keys()` on the safe-storage wrapper) and BackupControls shows them as a separate line. Previously they shared the browser quota invisibly, outside both the 4 MB account cap and the headroom display.
 - Added `src/__tests__/v40-regression.test.ts` (6 tests). Playwright e2e is still not re-run (Chromium approval outstanding); the lazy-chunk splits and the boundary fallback are the kind of change it exists to check, so run `npm run test:e2e` or push before deploying. This candidate is not deployed.
 
-
 ### Unreleased — v39 candidate (21 November 2026 UTC)
 
 - Platform majors, all of them: **Vite 6 → 8.3** (Rolldown build; `@vitejs/plugin-react` 4 → 6; first load improved to 77–81% of budget), **Tailwind CSS 3 → 4.3**, **ESLint 9 → 10**, **Vitest 4 → 5**. TypeScript stays on 5.9, as previously decided.
@@ -308,7 +328,6 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Persistence headroom is now visible: `LocalSession.storageUsage()` reports the saved backup's size against the 4 MB cap, and BackupControls shows it (with a warning past 75%) so the ceiling is seen long before a save fails. The IndexedDB migration was **not** done: see V39-UPDATE.md for the reasoning and the recommended design. The session's validate-on-every-flush was also deliberately kept — equity genuinely changes on most ticks, so a change-detection skip would almost never fire, and the parse is the only guard against persisting a corrupt account.
 - Added `src/__tests__/v39-regression.test.ts` (4 tests). Playwright e2e is still not re-run (Chromium approval outstanding) — v39's Tailwind migration is the most visual change since v35 and the e2e suite (incl. visual/responsive specs) should be run before deploying. This candidate is not deployed.
 
-
 ### Unreleased — v38 candidate (21 November 2026 UTC)
 
 - Chart Core: toggling dark/light no longer destroys and recreates the chart. The create effect now depends only on symbol and price precision; theme colours (layout, grid, crosshair, scale borders) are applied in place via `applyOptions`, so the visible range, drawings and scroll position survive a theme toggle. (Indicator series still rebuild inside their own hook, as before.)
@@ -316,7 +335,6 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - Lightweight Charts upgraded **4.2.3 → 5.3.0**: series are created with `addSeries(CandlestickSeries | LineSeries | HistogramSeries, …)` (17 call sites), replay markers moved to the `createSeriesMarkers` plugin, the watermark moved to the `createTextWatermark` pane plugin (both handles are created/detached with the chart), and the primitive pane-view types were renamed (`IPrimitivePaneView`, `IPrimitivePaneRenderer`, `PrimitivePaneViewZOrder`) across the nine chart-plugin files. The charts bundle grows ~21 KB raw; first load stays at 82% of the 750/220 KB budget.
 - Visual bundle: shell breakpoints consolidated from 12 widths to a documented scale — **360 / 480 / 640 / 900 / 1100** (plus 481 as a range lower bound); nearby values were snapped favouring the direction that applies layout tweaks earlier (400/420→480, 540/700→640, 800→900, 1000→1100). The terminal stylesheet gained the shell's accessibility behaviour: a `prefers-reduced-motion` block and a `:focus-visible` ring using the theme's ring colour. Text floor raised to 11px: 99 `text-[10px]` and 22 `text-[9px]` classes across 20+ components and the shell brand caption — worth an eyeball on dense mobile layouts. The order amber `#f0b90b` is now sourced from `PALETTE.order` in indicators, the drawing manager/renderers and the alert action instead of re-typed literals; other drawing/indicator colours are deliberate categorical defaults and were left alone.
 - Added `src/__tests__/v38-regression.test.ts` (7 tests) covering the LC5 APIs, the creation-deps invariant, the decomposition, the breakpoint scale, the a11y rules, the text floor and the palette sourcing; `node-test-shims.d.ts` gained the fs surface it needs. Playwright e2e is still not re-run (Chromium approval outstanding); the responsive specs are the safety net for the breakpoint and text-floor changes and should be run before deploying. This candidate is not deployed.
-
 
 ### Unreleased — v37 candidate (21 November 2026 UTC)
 
@@ -327,7 +345,6 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - PWA honesty: a minimal service worker (`public/sw.js`) now backs the manifest's install claims — network-first navigations (deploys are never pinned), cache-first for content-hashed assets, cross-origin traffic untouched — registered only in production builds. `theme-color` follows the design tokens per colour scheme (`#0c1119` dark / `#f7f8fa` light, replacing the unmatched `#0a0a0a`), and the manifest colours match the dark token background.
 - Added `src/__tests__/v37-regression.test.ts` (7 tests). Playwright e2e is still not re-run — the Chromium download approval timed out again during this release; CI runs the suite on push. This candidate is not deployed.
 
-
 ### Unreleased — v36 candidate (20 November 2026 UTC)
 
 - Added the versioned paper-execution cost model designed in `TradingNinjaPro-v36-Execution-Cost-Design.md`, with the defaults the user approved on 2026-11-20: **10 bps commission and 5 bps adverse slippage per fill, 100× leverage for every asset class, funding reserved but not charged**. Market/limit/stop entry fills and market/take-profit exits slip adversely; stop-loss exits still fill at the triggering tick. Commission is charged to the balance per fill, recorded per closed record (entry share + exit) and per exit fill, and realised P&L is now net of both commissions. Margin uses the model's per-class leverage (100 everywhere, so margins are unchanged).
@@ -335,13 +352,11 @@ Implements bundles B ("Slim data") and C ("Resilience") from the v40 improvement
 - The three tools now agree: the order ticket's execution note, the Performance view (new Total commission stat, net realised P&L headline) and the risk calculator (fee/slippage/leverage pre-filled from the account model) all describe the same model. Backtest defaults were already 10/5 bps.
 - Added `src/__tests__/v36-regression.test.ts` (11 tests). Also fixed a latent v35 verification gap: the v35 regression test's `node:` imports failed `npm run typecheck` on a clean install (no @types/node); minimal test-only Node declarations now live in `src/types/node-test-shims.d.ts` and typecheck passes with the tests included. This candidate is not deployed.
 
-
 ### Unreleased — v35 candidate (19 November 2026 UTC)
 
 - Split every top-level view into its own chunk: dashboard, planner, risk calculator, embedded market charts and the native terminal (moved to `NinjaNativeTerminal.tsx`) now load on first use via `React.lazy`; the terminal stays mounted after its first visit so chart state survives view switches. The dashboard's backtest suite and performance review are lazy chunks below the fold. Vendor code is split into `vendor-charts`, `vendor-query` and `vendor-ui` chunks. First-load payload fell from 1,203.5 KB raw / 341.6 KB gzip to 614.2 KB / 180.0 KB, and the bundle budget was tightened from 1,250/380 KB to 750/220 KB to lock the gain in.
 - Unified the design system: new `src/styles/tokens.css` is the single token source. The hosted shell's colours are now aliases of the shared tokens (terminal teal accent replaces the shell's separate blue; buy/sell match the terminal), chart colours in code come from `src/lib/palette.ts`, and Inter / JetBrains Mono are actually loaded (self-hosted via Fontsource) instead of only being named. Terminal muted-text contrast was raised in both themes (dark 48% → 63% lightness, light 47% → 38%). No layout or behaviour changes.
 - Added `src/__tests__/v35-regression.test.ts` (7 tests) guarding the palette/token consistency and the lazy-loading structure. This candidate is not deployed.
-
 
 ### Unreleased — v34 candidate (18 November 2026 UTC)
 
