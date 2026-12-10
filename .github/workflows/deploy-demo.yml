@@ -1,7 +1,13 @@
 name: Publish TradingNinjaPro
 
+# v54: this workflow used to re-verify (typecheck/lint/test) and publish
+# on every push regardless of CI's verdict, under a stale "v0.2" job
+# name. Verification is CI's job; this workflow now only builds and
+# publishes, and only after CI has succeeded on main.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,20 +22,20 @@ concurrency:
 
 jobs:
   build:
-    name: Verify and build v0.2
+    name: Build live demo and website package
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint -- --max-warnings=0
-      - run: npm test
-      - name: Build project Pages site
+      - name: Build GitHub Pages site
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
