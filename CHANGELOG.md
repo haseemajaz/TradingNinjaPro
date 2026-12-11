@@ -22,6 +22,16 @@
 
 ## Unreleased
 
+### v57 — journal insights by side; fresh screenshot; refresh (11 December 2026)
+
+- Journal insights gain a sixth grouping, by side (long vs short),
+  with the same P&L-denominator honesty; panel group and export table.
+- Fresh 0.7.0 dashboard screenshot (README/docs) and regenerated
+  1280×640 social preview; the previous images showed the v0.6 eyebrow.
+- postcss 8.5.35 (lockfile). TypeScript 7 still blocked upstream
+  (typescript-eslint cap <6.1).
+
+
 ### v56 — Journal insights by tag, coverage ratchet, 0.7.0 cut (A → B → C → D)
 
 - **A:** journal insights group by tag (multi-valued: an entry counts
