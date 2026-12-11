@@ -17,6 +17,18 @@ export function filterJournal(entries: JournalEntry[], query: string, symbol: st
   });
 }
 
+/** v58: keep entries created within the last `days` (0 = all time).
+ *  Unparseable timestamps are kept — hiding an entry over a bad date
+ *  would silently shrink the review. */
+export function filterJournalWindow(entries: JournalEntry[], days: number, now: number): JournalEntry[] {
+  if (!days) return entries;
+  const cutoff = now - days * 86_400_000;
+  return entries.filter((e) => {
+    const t = Date.parse(e.createdAt);
+    return Number.isNaN(t) || t >= cutoff;
+  });
+}
+
 export function journalExportText(entries: JournalEntry[]): string {
   const lines = entries.map((e) => {
     const head = [new Date(e.createdAt).toLocaleString(), e.symbolName ?? "—", e.side ?? "", e.setupType ?? ""].filter(Boolean).join(" · ");

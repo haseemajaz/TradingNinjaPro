@@ -22,7 +22,7 @@ export default defineConfig({
       thresholds: {
         statements: 31,
         branches: 31,
-        functions: 28,
+        functions: 29,
         lines: 30,
         "src/services/demo/engine.ts": { statements: 90, branches: 80, functions: 94, lines: 93 },
       },
