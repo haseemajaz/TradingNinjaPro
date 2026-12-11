@@ -19,6 +19,20 @@
 
 ## Unreleased
 
+### v55 — Refresh, journal insights by rating and instrument, insights export, repo finishing (A → B → C → D)
+
+- **A:** jsdom 31.2.0, lucide-react 1.90.0. TypeScript 7 remains
+  blocked on typescript-eslint (8.75.0 still caps TS <6.1).
+- **B:** journal insights now group by rating (5/5..0/5) and by
+  instrument alongside setup and emotion, with the same honest
+  P&L-denominator rules; the dashboard panel renders all four groups.
+- **C:** the journal text export appends the four insight tables for
+  exactly the exported filtered set, so a review can be shared whole.
+- **D:** the 1280×640 social-preview image is versioned in `docs/`
+  (also uploaded to the repo settings, with the About website field
+  pointing at the live demo), and the README links the detailed
+  documentation.
+
 ### v54 — Refresh, gate parity, workflow rationalisation, live-demo surfacing (A → B → C → D)
 
 - **A:** @playwright/test 1.66.0, jsdom 31.1.0,

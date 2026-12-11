@@ -11,6 +11,8 @@ account is simulated, and your data never leaves your browser.
 
 **▶ [Try the live demo](https://haseemajaz.github.io/TradingNinjaPro/)** — the current build, published automatically after CI passes. Simulated accounts only; your data stays in your browser.
 
+**📖 [Detailed documentation](https://docs.google.com/document/d/1_zuQifOZGdxr8gl-WBaKNqaz6Avof3l8992TMkHzxoI/edit)** — feature guide, architecture, data/storage, execution-cost model, testing, deployment and security headers.
+
 ![TradingNinjaPro dashboard](docs/screenshot.png)
 
 Built on [OpenCharts](https://github.com/dylanpersonguy/OpenCharts) and
