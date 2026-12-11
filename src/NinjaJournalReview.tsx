@@ -47,6 +47,7 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
           <InsightGroup title="By emotion" stats={insights.byEmotion} />
           <InsightGroup title="By rating" stats={insights.byRating} />
           <InsightGroup title="By instrument" stats={insights.bySymbol} />
+          <InsightGroup title="By tag" stats={insights.byTag} />
         </div>}
         {shown.length === 0
           ? <div className="tnp-empty">No entries match this search.</div>

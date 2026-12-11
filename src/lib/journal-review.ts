@@ -60,6 +60,8 @@ export interface JournalInsights {
   byRating: JournalGroupStat[];
   /** v55: "which instruments pay me?" */
   bySymbol: JournalGroupStat[];
+  /** v56: multi-valued — an entry counts once per tag it carries. */
+  byTag: JournalGroupStat[];
 }
 
 export function journalInsights(entries: JournalEntry[]): JournalInsights {
@@ -88,6 +90,33 @@ export function journalInsights(entries: JournalEntry[]): JournalInsights {
       }))
       .sort((a, b) => b.entries - a.entries || a.label.localeCompare(b.label));
   };
+  const groupMulti = (pick: (e: JournalEntry) => string[]): JournalGroupStat[] => {
+    const map = new Map<string, { entries: number; withPnl: number; wins: number; total: number }>();
+    for (const e of entries) {
+      const labels = [...new Set(pick(e).map((t) => t.trim()).filter(Boolean))];
+      for (const label of labels.length ? labels : ["Unspecified"]) {
+        const g = map.get(label) ?? { entries: 0, withPnl: 0, wins: 0, total: 0 };
+        g.entries += 1;
+        if (e.pnl != null) {
+          g.withPnl += 1;
+          g.total += e.pnl;
+          if (e.pnl > 0) g.wins += 1;
+        }
+        map.set(label, g);
+      }
+    }
+    return [...map.entries()]
+      .map(([label, g]) => ({
+        label,
+        entries: g.entries,
+        withPnl: g.withPnl,
+        wins: g.wins,
+        winRate: g.withPnl > 0 ? g.wins / g.withPnl : null,
+        avgPnl: g.withPnl > 0 ? g.total / g.withPnl : null,
+        totalPnl: g.withPnl > 0 ? g.total : null,
+      }))
+      .sort((a, b) => b.entries - a.entries || a.label.localeCompare(b.label));
+  };
   const byRating = group((e) => (e.rating != null ? `${e.rating}/5` : null)).sort((a, b) => {
     const rank = (s: JournalGroupStat) => (s.label === "Unspecified" ? -1 : Number.parseInt(s.label, 10));
     return rank(b) - rank(a);
@@ -97,6 +126,7 @@ export function journalInsights(entries: JournalEntry[]): JournalInsights {
     byEmotion: group((e) => e.emotion),
     byRating,
     bySymbol: group((e) => e.symbolName),
+    byTag: groupMulti((e) => e.tags),
   };
 }
 
@@ -116,5 +146,6 @@ export function journalInsightsText(entries: JournalEntry[]): string {
     section("By emotion", insights.byEmotion),
     section("By rating", insights.byRating),
     section("By instrument", insights.bySymbol),
+    section("By tag (an entry counts once per tag it carries)", insights.byTag),
   ].join("\n\n") + "\n";
 }
