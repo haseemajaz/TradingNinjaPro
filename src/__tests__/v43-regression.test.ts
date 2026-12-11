@@ -26,19 +26,20 @@ describe("v43 prove it + 0.3.0", () => {
 
   it("the version is current in the package and the app strings", () => {
     // Written for the 0.3.0 cut (v43); updated at each subsequent cut —
-    // v47 promoted the markers to 0.4.0, v51 to 0.5.0, v53 to 0.6.0.
+    // v47 promoted the markers to 0.4.0, v51 to 0.5.0, v53 to 0.6.0, v56 to 0.7.0.
     const pkg = JSON.parse(readProject("package.json")) as { version: string };
-    expect(pkg.version).toBe("0.6.0");
-    expect(readSrc("TradingNinjaPro.tsx")).toContain(">V0.6</span>");
-    expect(readSrc("NinjaDashboard.tsx")).toContain("YOUR RESEARCH DESK / V0.6");
+    expect(pkg.version).toBe("0.7.0");
+    expect(readSrc("TradingNinjaPro.tsx")).toContain(">V0.7</span>");
+    expect(readSrc("NinjaDashboard.tsx")).toContain("YOUR RESEARCH DESK / V0.7");
     // The footer carried a stale v0.3 until the v53 publish prep caught
     // it in the front-page screenshot — pin it with the other markers.
-    expect(readSrc("TradingNinjaPro.tsx")).toContain("Disciplined by practice. · v0.6");
+    expect(readSrc("TradingNinjaPro.tsx")).toContain("Disciplined by practice. · v0.7");
   });
 
   it("the changelog records each cut, not pending", () => {
     const changelog = readProject("CHANGELOG.md");
-    expect(changelog).toContain("# TradingNinjaPro v0.6.0");
+    expect(changelog).toContain("# TradingNinjaPro v0.7.0");
+    expect(changelog).toContain("## v0.7.0 (11 December 2026)");
     expect(changelog).toContain("## v0.6.0 (10 December 2026)");
     expect(changelog).toContain("## v0.5.0 (6 December 2026)");
     // History is not rewritten by a new cut: earlier headings stand.

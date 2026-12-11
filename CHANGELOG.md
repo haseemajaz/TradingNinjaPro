@@ -1,6 +1,9 @@
-# TradingNinjaPro v0.6.0
+# TradingNinjaPro v0.7.0
 
-> **Versioning note:** 0.6.0 was cut on 10 December 2026, promoting the
+> **Versioning note:** 0.7.0 was cut on 11 December 2026, promoting the
+> v54–v56 candidates (gate parity and workflow rationalisation, the
+> live-demo surfacing, journal insights by rating/instrument/tag and
+> the insights export) from `Unreleased` to a named release. 0.6.0 was cut on 10 December 2026, promoting the
 > v52 candidate (the journal-insights feature, font subsetting, the
 > last colour literals) from `Unreleased` to a named release.
 > 0.5.0 was cut on 6 December 2026, promoting the
@@ -15,9 +18,20 @@
 > suite first ran green (26/26 locally) — the standing rule adopted in
 > v42. The candidate sections below are the road to this release;
 > per-release detail also lives in each package's UPDATE and VERIFICATION
-> documents. This release is not deployed.
+> documents. The live demo is published on GitHub Pages after CI succeeds.
 
 ## Unreleased
+
+### v56 — Journal insights by tag, coverage ratchet, 0.7.0 cut (A → B → C → D)
+
+- **A:** journal insights group by tag (multi-valued: an entry counts
+  once per distinct tag it carries, untagged under "Unspecified"),
+  panel group and export table included.
+- **B:** coverage branch floor ratcheted 30 → 31.
+- **C:** 0.7.0 cut, promoting v54–v56.
+- **D:** documentation updated (Word + Google Doc).
+
+## v0.7.0 (11 December 2026)
 
 ### v55 — Refresh, journal insights by rating and instrument, insights export, repo finishing (A → B → C → D)
 
