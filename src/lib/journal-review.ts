@@ -62,6 +62,8 @@ export interface JournalInsights {
   bySymbol: JournalGroupStat[];
   /** v56: multi-valued — an entry counts once per tag it carries. */
   byTag: JournalGroupStat[];
+  /** v57: long vs short. */
+  bySide: JournalGroupStat[];
 }
 
 export function journalInsights(entries: JournalEntry[]): JournalInsights {
@@ -127,6 +129,7 @@ export function journalInsights(entries: JournalEntry[]): JournalInsights {
     byRating,
     bySymbol: group((e) => e.symbolName),
     byTag: groupMulti((e) => e.tags),
+    bySide: group((e) => e.side),
   };
 }
 
@@ -147,5 +150,6 @@ export function journalInsightsText(entries: JournalEntry[]): string {
     section("By rating", insights.byRating),
     section("By instrument", insights.bySymbol),
     section("By tag (an entry counts once per tag it carries)", insights.byTag),
+    section("By side", insights.bySide),
   ].join("\n\n") + "\n";
 }
