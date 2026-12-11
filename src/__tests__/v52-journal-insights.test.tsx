@@ -48,7 +48,8 @@ describe("journalInsights", () => {
   });
 
   it("returns empty groups for no entries", () => {
-    expect(journalInsights([])).toEqual({ bySetup: [], byEmotion: [] });
+    // v55 added byRating/bySymbol groupings; empty stays empty everywhere.
+    expect(journalInsights([])).toEqual({ bySetup: [], byEmotion: [], byRating: [], bySymbol: [] });
   });
 });
 

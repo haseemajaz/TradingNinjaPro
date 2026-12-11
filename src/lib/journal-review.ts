@@ -28,7 +28,9 @@ export function journalExportText(entries: JournalEntry[]): string {
     ].filter(Boolean).join(" · ");
     return [head, meta, e.notes].filter(Boolean).join("\n");
   });
-  return `TradingNinjaPro journal export — ${entries.length} ${entries.length === 1 ? "entry" : "entries"}\n\n${lines.join("\n\n")}\n`;
+  const head = `TradingNinjaPro journal export — ${entries.length} ${entries.length === 1 ? "entry" : "entries"}\n\n${lines.join("\n\n")}\n`;
+  // v55: the insight tables ride along so a review can be shared whole.
+  return entries.length > 0 ? `${head}\n${journalInsightsText(entries)}` : head;
 }
 
 export interface JournalGroupStat {
@@ -51,7 +53,16 @@ export interface JournalGroupStat {
  * and entries without a P&L are counted in `entries` but never in the
  * P&L denominators — no silent drops.
  */
-export function journalInsights(entries: JournalEntry[]): { bySetup: JournalGroupStat[]; byEmotion: JournalGroupStat[] } {
+export interface JournalInsights {
+  bySetup: JournalGroupStat[];
+  byEmotion: JournalGroupStat[];
+  /** v55: "do my 5-star trades actually perform?" — labels "5/5".."0/5", Unspecified last. */
+  byRating: JournalGroupStat[];
+  /** v55: "which instruments pay me?" */
+  bySymbol: JournalGroupStat[];
+}
+
+export function journalInsights(entries: JournalEntry[]): JournalInsights {
   const group = (pick: (e: JournalEntry) => string | null | undefined): JournalGroupStat[] => {
     const map = new Map<string, { entries: number; withPnl: number; wins: number; total: number }>();
     for (const e of entries) {
@@ -77,5 +88,33 @@ export function journalInsights(entries: JournalEntry[]): { bySetup: JournalGrou
       }))
       .sort((a, b) => b.entries - a.entries || a.label.localeCompare(b.label));
   };
-  return { bySetup: group((e) => e.setupType), byEmotion: group((e) => e.emotion) };
+  const byRating = group((e) => (e.rating != null ? `${e.rating}/5` : null)).sort((a, b) => {
+    const rank = (s: JournalGroupStat) => (s.label === "Unspecified" ? -1 : Number.parseInt(s.label, 10));
+    return rank(b) - rank(a);
+  });
+  return {
+    bySetup: group((e) => e.setupType),
+    byEmotion: group((e) => e.emotion),
+    byRating,
+    bySymbol: group((e) => e.symbolName),
+  };
+}
+
+/**
+ * Insights as plain text (v55): the panel exported the filtered entries
+ * but not the insight tables themselves, so a review could not be
+ * shared whole. Same filtered set, same honesty rules — groups with no
+ * P&L say so instead of inventing a rate.
+ */
+export function journalInsightsText(entries: JournalEntry[]): string {
+  const insights = journalInsights(entries);
+  const section = (title: string, stats: JournalGroupStat[]) =>
+    `${title}\n${stats.map((s) => `  ${s.label}: ${s.entries} ${s.entries === 1 ? "entry" : "entries"}${s.withPnl > 0 ? ` · Win rate ${s.winRate != null ? `${Math.round(s.winRate * 100)}%` : "—"} · Avg P&L ${s.avgPnl != null ? s.avgPnl.toFixed(2) : "—"} · Total P&L ${s.totalPnl != null ? s.totalPnl.toFixed(2) : "—"}` : " · No P&L recorded"}`).join("\n")}`;
+  return [
+    "Journal insights (for the entries above)",
+    section("By setup", insights.bySetup),
+    section("By emotion", insights.byEmotion),
+    section("By rating", insights.byRating),
+    section("By instrument", insights.bySymbol),
+  ].join("\n\n") + "\n";
 }

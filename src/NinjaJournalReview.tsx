@@ -45,6 +45,8 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
         {shown.length > 0 && <div className="tnp-journal-insights" aria-label="Journal insights for the entries shown">
           <InsightGroup title="By setup" stats={insights.bySetup} />
           <InsightGroup title="By emotion" stats={insights.byEmotion} />
+          <InsightGroup title="By rating" stats={insights.byRating} />
+          <InsightGroup title="By instrument" stats={insights.bySymbol} />
         </div>}
         {shown.length === 0
           ? <div className="tnp-empty">No entries match this search.</div>
