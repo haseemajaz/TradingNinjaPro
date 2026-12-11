@@ -26,9 +26,10 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
   const [query, setQuery] = useState("");
   const [symbol, setSymbol] = useState("");
   const [windowDays, setWindowDays] = useState(0);
+  const [now] = useState(() => Date.now());
   const symbols = useMemo(() => [...new Set(entries.map((e) => e.symbolName).filter((s): s is string => Boolean(s)))].sort(), [entries]);
   const ordered = useMemo(() => [...entries].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), [entries]);
-  const shown = useMemo(() => filterJournalWindow(filterJournal(ordered, query, symbol), windowDays, Date.now()), [ordered, query, symbol, windowDays]);
+  const shown = useMemo(() => filterJournalWindow(filterJournal(ordered, query, symbol), windowDays, now), [ordered, query, symbol, windowDays, now]);
   const insights = useMemo(() => journalInsights(shown), [shown]);
   return <section className="tnp-panel" aria-labelledby="journal-title">
     <span className="tnp-eyebrow">REFLECT, IN WRITING</span>
