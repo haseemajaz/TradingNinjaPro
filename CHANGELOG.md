@@ -22,6 +22,17 @@
 
 ## Unreleased
 
+### v58 — journal time-window filter; refresh; coverage ratchet (12 December 2026)
+
+- Journal review gains a period filter (All time / Last 30 days /
+  Last 90 days); entries, all six insight groupings and the export
+  follow the window. Entries with unparseable dates are kept, never
+  silently hidden.
+- Coverage functions floor ratcheted 28 → 29.
+- eslint 10.17.0. TypeScript 7 still blocked upstream
+  (typescript-eslint cap <6.1).
+
+
 ### v57 — journal insights by side; fresh screenshot; refresh (11 December 2026)
 
 - Journal insights gain a sixth grouping, by side (long vs short),
