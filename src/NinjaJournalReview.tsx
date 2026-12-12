@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { downloadText, type JournalEntry } from "./ninja-workspace.ts";
-import { filterJournal, filterJournalWindow, journalExportText, journalInsights, type JournalGroupStat } from "./lib/journal-review.ts";
+import { filterJournal, filterJournalWindow, journalExportText, journalInsights, journalStreaks, type JournalGroupStat } from "./lib/journal-review.ts";
 
 /**
  * Journal review (v49 bundle 2): the journal was reachable only inside
@@ -31,6 +31,7 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
   const ordered = useMemo(() => [...entries].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), [entries]);
   const shown = useMemo(() => filterJournalWindow(filterJournal(ordered, query, symbol), windowDays, now), [ordered, query, symbol, windowDays, now]);
   const insights = useMemo(() => journalInsights(shown), [shown]);
+  const streaks = useMemo(() => journalStreaks(shown), [shown]);
   return <section className="tnp-panel" aria-labelledby="journal-title">
     <span className="tnp-eyebrow">REFLECT, IN WRITING</span>
     <h2 id="journal-title">Trading journal</h2>
@@ -45,6 +46,7 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
           <button onClick={() => downloadText("TradingNinjaPro-journal.txt", journalExportText(shown), "text/plain")}>Export {shown.length} {shown.length === 1 ? "entry" : "entries"}</button>
         </div>
         <p role="status">Showing {shown.length} of {entries.length} {entries.length === 1 ? "entry" : "entries"}.</p>
+        {shown.length > 0 && streaks.counted > 0 && <p role="status">Streaks (P&amp;L entries only, oldest first; breakeven breaks a streak): current {streaks.current > 0 ? `${streaks.current} wins` : streaks.current < 0 ? `${-streaks.current} losses` : "none"} · longest winning {streaks.longestWin} · longest losing {streaks.longestLoss}.</p>}
         {shown.length > 0 && <div className="tnp-journal-insights" aria-label="Journal insights for the entries shown">
           <InsightGroup title="By setup" stats={insights.bySetup} />
           <InsightGroup title="By emotion" stats={insights.byEmotion} />

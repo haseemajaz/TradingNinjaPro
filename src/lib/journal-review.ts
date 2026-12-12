@@ -151,12 +151,39 @@ export function journalInsights(entries: JournalEntry[]): JournalInsights {
  * shared whole. Same filtered set, same honesty rules — groups with no
  * P&L say so instead of inventing a rate.
  */
+export interface JournalStreaks {
+  /** Signed: positive = current winning run, negative = losing run, 0 = none/breakeven last. */
+  current: number;
+  longestWin: number;
+  longestLoss: number;
+  /** P&L-carrying entries the streaks were counted over. */
+  counted: number;
+}
+
+/** v59: win/loss streaks over P&L-carrying entries, oldest first.
+ *  Breakeven (P&L 0) breaks a streak; entries without P&L are skipped. */
+export function journalStreaks(entries: JournalEntry[]): JournalStreaks {
+  const ordered = entries
+    .filter((e) => e.pnl != null)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  let current = 0, longestWin = 0, longestLoss = 0;
+  for (const e of ordered) {
+    const sign = Math.sign(e.pnl!);
+    current = sign === 0 ? 0 : Math.sign(current) === sign ? current + sign : sign;
+    longestWin = Math.max(longestWin, current);
+    longestLoss = Math.max(longestLoss, -current);
+  }
+  return { current, longestWin, longestLoss, counted: ordered.length };
+}
+
 export function journalInsightsText(entries: JournalEntry[]): string {
   const insights = journalInsights(entries);
   const section = (title: string, stats: JournalGroupStat[]) =>
     `${title}\n${stats.map((s) => `  ${s.label}: ${s.entries} ${s.entries === 1 ? "entry" : "entries"}${s.withPnl > 0 ? ` · Win rate ${s.winRate != null ? `${Math.round(s.winRate * 100)}%` : "—"} · Avg P&L ${s.avgPnl != null ? s.avgPnl.toFixed(2) : "—"} · Total P&L ${s.totalPnl != null ? s.totalPnl.toFixed(2) : "—"}` : " · No P&L recorded"}`).join("\n")}`;
+  const streaks = journalStreaks(entries);
   return [
     "Journal insights (for the entries above)",
+    `Streaks (P&L entries only, oldest first; breakeven breaks a streak): current ${streaks.current > 0 ? `${streaks.current} wins` : streaks.current < 0 ? `${-streaks.current} losses` : "none"} · longest winning ${streaks.longestWin} · longest losing ${streaks.longestLoss} · counted over ${streaks.counted} ${streaks.counted === 1 ? "entry" : "entries"}`,
     section("By setup", insights.bySetup),
     section("By emotion", insights.byEmotion),
     section("By rating", insights.byRating),

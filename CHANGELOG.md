@@ -22,6 +22,18 @@
 
 ## Unreleased
 
+### v59 — journal streaks; coverage ratchet (12 December 2026)
+
+- Journal review shows win/loss streaks (current, longest winning,
+  longest losing) over P&L-carrying entries oldest-first, respecting
+  the period/search/symbol filters; breakeven breaks a streak and
+  P&L-less entries are skipped — the rule is stated in the panel and
+  the export, which carries the streak line too.
+- Coverage lines floor ratcheted 30 → 31.
+- No dependency drift; TypeScript 7 still blocked upstream
+  (typescript-eslint cap <6.1).
+
+
 ### v58 — journal time-window filter; refresh; coverage ratchet (12 December 2026)
 
 - Journal review gains a period filter (All time / Last 30 days /
