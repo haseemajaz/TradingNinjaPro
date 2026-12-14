@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { downloadText, type JournalEntry } from "./ninja-workspace.ts";
-import { filterJournal, filterJournalWindow, journalExportText, journalInsights, journalStreaks, type JournalGroupStat } from "./lib/journal-review.ts";
+import { filterJournal, filterJournalWindow, journalExportCsv, journalExportText, journalInsights, journalStreaks, type JournalGroupStat } from "./lib/journal-review.ts";
 
 /**
  * Journal review (v49 bundle 2): the journal was reachable only inside
@@ -43,7 +43,8 @@ export function NinjaJournalReview({ entries }: { entries: JournalEntry[] }) {
           <label>Search<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Notes, setup, emotion, tags…" /></label>
           <label>Instrument<select value={symbol} onChange={(e) => setSymbol(e.target.value)}><option value="">All instruments</option>{symbols.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
           <label>Period<select value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))}><option value={0}>All time</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></label>
-          <button onClick={() => downloadText("TradingNinjaPro-journal.txt", journalExportText(shown), "text/plain")}>Export {shown.length} {shown.length === 1 ? "entry" : "entries"}</button>
+          <button onClick={() => downloadText("TradingNinjaPro-journal.txt", journalExportText(shown), "text/plain")}>Export text</button>
+          <button onClick={() => downloadText("TradingNinjaPro-journal.csv", journalExportCsv(shown), "text/csv")}>Export CSV</button>
         </div>
         <p role="status">Showing {shown.length} of {entries.length} {entries.length === 1 ? "entry" : "entries"}.</p>
         {shown.length > 0 && streaks.counted > 0 && <p role="status">Streaks (P&amp;L entries only, oldest first; breakeven breaks a streak): current {streaks.current > 0 ? `${streaks.current} wins` : streaks.current < 0 ? `${-streaks.current} losses` : "none"} · longest winning {streaks.longestWin} · longest losing {streaks.longestLoss}.</p>}

@@ -29,6 +29,21 @@ export function filterJournalWindow(entries: JournalEntry[], days: number, now: 
   });
 }
 
+/** v60: CSV export of the shown entries — one row per entry, RFC 4180
+ *  quoting (commas/quotes/newlines), empty string for absent fields. */
+export function journalExportCsv(entries: JournalEntry[]): string {
+  const q = (v: string | number | null | undefined): string => {
+    const s = v == null ? "" : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ["createdAt", "symbolName", "side", "entryPrice", "exitPrice", "pnl", "setupType", "emotion", "rating", "tags", "notes"];
+  const rows = entries.map((e) => [
+    e.createdAt, e.symbolName ?? "", e.side ?? "", e.entryPrice ?? "", e.exitPrice ?? "", e.pnl ?? "",
+    e.setupType ?? "", e.emotion ?? "", e.rating ?? "", e.tags.join("; "), e.notes,
+  ].map(q).join(","));
+  return [...head, ...rows].join("\n") + "\n";
+}
+
 export function journalExportText(entries: JournalEntry[]): string {
   const lines = entries.map((e) => {
     const head = [new Date(e.createdAt).toLocaleString(), e.symbolName ?? "—", e.side ?? "", e.setupType ?? ""].filter(Boolean).join(" · ");

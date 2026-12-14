@@ -20,7 +20,7 @@ export default defineConfig({
       // 27.6 / 30.0 overall; engine 93.1 / 83.0 / 96.9 / 95.7). Raise these as
       // coverage grows; never lower them to make a run pass.
       thresholds: {
-        statements: 31,
+        statements: 32,
         branches: 31,
         functions: 29,
         lines: 31,

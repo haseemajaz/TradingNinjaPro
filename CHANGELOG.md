@@ -22,6 +22,16 @@
 
 ## Unreleased
 
+### v60 — journal CSV export; refresh; coverage ratchet (14 December 2026)
+
+- Journal review gains a CSV export alongside the text export: one
+  row per shown entry (period/search/symbol filters respected), RFC
+  4180 quoting, header row, downloaded as TradingNinjaPro-journal.csv.
+- Coverage statements floor ratcheted 31 → 32.
+- @fontsource/inter 5.3.2, jsdom 31.3.0, lucide-react 1.91.0.
+  TypeScript 7 still blocked upstream (typescript-eslint cap <6.1).
+
+
 ### v59 — journal streaks; coverage ratchet (12 December 2026)
 
 - Journal review shows win/loss streaks (current, longest winning,
