@@ -22,6 +22,18 @@
 
 ## Unreleased
 
+### v62 — GitHub Actions on Node 24 (14 December 2026)
+
+- All six Node 20 actions in CI and Publish bumped to their current
+  Node 24 majors (checkout v7, setup-node v7, configure-pages v6,
+  deploy-pages v5, upload-pages-artifact v5, upload-artifact v7),
+  clearing the Node 20 deprecation warnings the v61 Publish run
+  carried. Deploy only triggers on CI success on main, so checkout
+  v7's fork-PR refusal cannot fire.
+- No npm drift this cycle (TypeScript 7 still blocked upstream) and
+  no coverage ratchet — actuals sit too close to the floors.
+
+
 ### v61 — journal Clear filters; refresh (14 December 2026)
 
 - Journal review gains a Clear filters button: one tap resets the
