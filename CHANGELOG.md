@@ -22,6 +22,15 @@
 
 ## Unreleased
 
+### v61 — journal Clear filters; refresh (14 December 2026)
+
+- Journal review gains a Clear filters button: one tap resets the
+  search, instrument and period filters; disabled when nothing is set.
+- vite 8.4.3. TypeScript 7 still blocked upstream
+  (typescript-eslint cap <6.1). No coverage ratchet this cycle —
+  actuals sit too close to the floors to ratchet honestly.
+
+
 ### v60 — journal CSV export; refresh; coverage ratchet (14 December 2026)
 
 - Journal review gains a CSV export alongside the text export: one
