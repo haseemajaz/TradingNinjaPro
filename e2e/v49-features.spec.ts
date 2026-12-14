@@ -45,5 +45,6 @@ test('journal entries imported in a backup appear in the review panel (v49 bundl
   await expect(panel.getByText(/Waited for the retest/)).toBeVisible();
   await panel.getByLabel(/Search/).fill('chased');
   await expect(panel.getByText('Showing 1 of 2 entries.')).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Export 1 entry' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Export text' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Export CSV' })).toBeVisible();
 });
