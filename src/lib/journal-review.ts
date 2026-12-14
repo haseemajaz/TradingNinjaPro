@@ -41,7 +41,7 @@ export function journalExportCsv(entries: JournalEntry[]): string {
     e.createdAt, e.symbolName ?? "", e.side ?? "", e.entryPrice ?? "", e.exitPrice ?? "", e.pnl ?? "",
     e.setupType ?? "", e.emotion ?? "", e.rating ?? "", e.tags.join("; "), e.notes,
   ].map(q).join(","));
-  return [...head, ...rows].join("\n") + "\n";
+  return [head.join(","), ...rows].join("\n") + "\n";
 }
 
 export function journalExportText(entries: JournalEntry[]): string {
