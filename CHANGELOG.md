@@ -32,9 +32,11 @@
   renders when `withPnl > 0`). Plus a test searching an entry
   whose symbol name is undefined, the one reachable branch the
   coverage run showed untested.
-- Coverage branches floor ratchets 31 → 32 only if the verify run
-  shows a real margin above 32 (withdrawn twice already on zero
-  margins, per the v60 precedent).
+- Coverage branches floor stays at 31: the JSON coverage run
+  measured true branches at 32.0005% — a 0.0005-point margin —
+  so the scoped ratchet was withdrawn a third time (v60
+  precedent) rather than raised on a reading that could dip
+  below the floor on the next run.
 
 
 ### v63 — refresh; journal CSV edge coverage (15 December 2026)
