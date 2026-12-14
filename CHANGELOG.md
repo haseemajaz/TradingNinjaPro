@@ -22,6 +22,21 @@
 
 ## Unreleased
 
+### v64 — journal dead-branch cleanup (15 December 2026)
+
+- No npm drift this cycle (TypeScript 7 still blocked upstream).
+- `src/lib/journal-review.ts`: removed four provably dead branches
+  — the CSV quoter's null branch (callers already coalesce to
+  `""`) and the three "—" fallbacks in the insights text (the
+  values are null exactly when `withPnl` is 0, and the line only
+  renders when `withPnl > 0`). Plus a test searching an entry
+  whose symbol name is undefined, the one reachable branch the
+  coverage run showed untested.
+- Coverage branches floor ratchets 31 → 32 only if the verify run
+  shows a real margin above 32 (withdrawn twice already on zero
+  margins, per the v60 precedent).
+
+
 ### v63 — refresh; journal CSV edge coverage (15 December 2026)
 
 - @types/react 19.3.4, typescript-eslint 8.76.0. TypeScript 7

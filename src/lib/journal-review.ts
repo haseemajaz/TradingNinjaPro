@@ -32,8 +32,11 @@ export function filterJournalWindow(entries: JournalEntry[], days: number, now: 
 /** v60: CSV export of the shown entries — one row per entry, RFC 4180
  *  quoting (commas/quotes/newlines), empty string for absent fields. */
 export function journalExportCsv(entries: JournalEntry[]): string {
-  const q = (v: string | number | null | undefined): string => {
-    const s = v == null ? "" : String(v);
+  // v64: every value reaching q is already a string or a number —
+  // the callers null-coalesce optional fields to "" first — so the
+  // old null branch was dead and is gone.
+  const q = (v: string | number): string => {
+    const s = String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = ["createdAt", "symbolName", "side", "entryPrice", "exitPrice", "pnl", "setupType", "emotion", "rating", "tags", "notes"];
@@ -191,10 +194,13 @@ export function journalStreaks(entries: JournalEntry[]): JournalStreaks {
   return { current, longestWin, longestLoss, counted: ordered.length };
 }
 
+// v64: winRate/avgPnl/totalPnl are null exactly when withPnl is 0
+// (see journalInsights), and this line only renders them when
+// withPnl > 0 — so the old "—" fallbacks were dead and are gone.
 export function journalInsightsText(entries: JournalEntry[]): string {
   const insights = journalInsights(entries);
   const section = (title: string, stats: JournalGroupStat[]) =>
-    `${title}\n${stats.map((s) => `  ${s.label}: ${s.entries} ${s.entries === 1 ? "entry" : "entries"}${s.withPnl > 0 ? ` · Win rate ${s.winRate != null ? `${Math.round(s.winRate * 100)}%` : "—"} · Avg P&L ${s.avgPnl != null ? s.avgPnl.toFixed(2) : "—"} · Total P&L ${s.totalPnl != null ? s.totalPnl.toFixed(2) : "—"}` : " · No P&L recorded"}`).join("\n")}`;
+    `${title}\n${stats.map((s) => `  ${s.label}: ${s.entries} ${s.entries === 1 ? "entry" : "entries"}${s.withPnl > 0 ? ` · Win rate ${Math.round(s.winRate! * 100)}% · Avg P&L ${s.avgPnl!.toFixed(2)} · Total P&L ${s.totalPnl!.toFixed(2)}` : " · No P&L recorded"}`).join("\n")}`;
   const streaks = journalStreaks(entries);
   return [
     "Journal insights (for the entries above)",

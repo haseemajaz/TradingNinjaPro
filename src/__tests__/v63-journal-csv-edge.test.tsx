@@ -36,3 +36,14 @@ describe("journalExportCsv edge branches (v63)", () => {
     expect(csv).toContain("a; b");
   });
 });
+
+describe("filterJournal undefined symbol (v64)", () => {
+  it("searches an entry whose symbol name is undefined", async () => {
+    const { filterJournal } = await import("../lib/journal-review.ts");
+    const found = filterJournal(
+      [{ id: "e1", accountId: "a1", tags: [], notes: "breakout note", symbolName: undefined, createdAt: "2026-12-14T00:00:00.000Z" }],
+      "breakout", "",
+    );
+    expect(found).toHaveLength(1);
+  });
+});
