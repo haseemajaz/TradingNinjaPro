@@ -22,6 +22,18 @@
 
 ## Unreleased
 
+### v63 — refresh; journal CSV edge coverage (15 December 2026)
+
+- @types/react 19.3.4, typescript-eslint 8.76.0. TypeScript 7
+  still blocked upstream (typescript-eslint cap <6.1).
+- Journal CSV export tests now pin the RFC 4180 quoter: notes
+  with a comma, a quote and a newline, absent optional fields,
+  the header-only empty list, and multi-tag joining.
+- Coverage branches floor ratcheted 31 → 32 only if the verify
+  run shows actuals clearing 32 (withdrawn otherwise, per the
+  v60 precedent).
+
+
 ### v62 — GitHub Actions on Node 24 (14 December 2026)
 
 - All six Node 20 actions in CI and Publish bumped to their current
