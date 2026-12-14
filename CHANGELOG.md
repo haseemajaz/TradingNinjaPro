@@ -29,9 +29,10 @@
 - Journal CSV export tests now pin the RFC 4180 quoter: notes
   with a comma, a quote and a newline, absent optional fields,
   the header-only empty list, and multi-tag joining.
-- Coverage branches floor ratcheted 31 → 32 only if the verify
-  run shows actuals clearing 32 (withdrawn otherwise, per the
-  v60 precedent).
+- Coverage branches floor stays at 31: actuals reached exactly
+  32.00, a zero margin, so the scoped ratchet was withdrawn
+  (v60 precedent) rather than raised on a reading that could
+  dip below the floor on the next run.
 
 
 ### v62 — GitHub Actions on Node 24 (14 December 2026)
