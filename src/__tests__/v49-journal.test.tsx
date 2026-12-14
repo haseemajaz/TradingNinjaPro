@@ -50,7 +50,8 @@ describe("NinjaJournalReview", () => {
     expect(screen.getByText("Showing 3 of 3 entries.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Search/), { target: { value: "chased" } });
     expect(screen.getByText("Showing 1 of 3 entries.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Export 1 entry" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Export text" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Export CSV" })).toBeTruthy();
   });
   it("shows the empty state when there are no entries at all", () => {
     render(<NinjaJournalReview entries={[]} />);
