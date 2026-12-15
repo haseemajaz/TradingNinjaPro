@@ -22,6 +22,17 @@
 
 ## Unreleased
 
+### v67 — safe-storage failure-path gaps (15 December 2026)
+
+- vite 8.4.4 (TypeScript 7 still blocked upstream).
+- Four tests pin the untested failure-mode guards in
+  `src/lib/safe-storage.ts`: the session store round-trip,
+  `keys()`, the `getJSON` fallback for a stored `"null"`,
+  and set/remove/keys degrading when storage access itself
+  is blocked. The `typeof window === "undefined"` guard
+  stays untested — unreachable in any browser test run.
+
+
 ### v66 — indicator + id coverage gaps (15 December 2026)
 
 - lucide-react 1.92.0 (TypeScript 7 still blocked upstream).
