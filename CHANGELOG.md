@@ -22,6 +22,18 @@
 
 ## Unreleased
 
+### v66 — indicator + id coverage gaps (15 December 2026)
+
+- lucide-react 1.92.0 (TypeScript 7 still blocked upstream).
+- Four reachable branches pinned by tests: the MACD
+  empty-signal path (MACD line shorter than the signal
+  period), the stochastic %D path, VWAP with an undefined
+  volume, and the `uid` Math.random fallback. The
+  `bytes[6] ?? 0` / `bytes[8] ?? 0` branches in `uid.ts`
+  look dead but are required by `noUncheckedIndexedAccess`,
+  so they stay.
+
+
 ### v65 — live-P&L coverage gaps (15 December 2026)
 
 - No npm drift this cycle (TypeScript 7 still blocked upstream).
