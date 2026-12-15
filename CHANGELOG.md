@@ -22,6 +22,19 @@
 
 ## Unreleased
 
+### v65 — live-P&L coverage gaps (15 December 2026)
+
+- No npm drift this cycle (TypeScript 7 still blocked upstream).
+- `src/lib/livePnl.ts`: six reachable branches pinned by tests —
+  the snapshot-price fallback to `entryPrice` in `computeLivePnl`
+  and `computeLivePrice` when `currentPrice` is undefined, and
+  `computePaperMark`, which had no tests at all (no-tick call,
+  SHORT call, undefined `contractSize`).
+- Coverage branches floor ratchets 31 → 32 only if the verify
+  run shows a real margin above 32 (withdrawn three times
+  already on zero margins, per the v60 precedent).
+
+
 ### v64 — journal dead-branch cleanup (15 December 2026)
 
 - No npm drift this cycle (TypeScript 7 still blocked upstream).
