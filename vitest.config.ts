@@ -21,7 +21,7 @@ export default defineConfig({
       // coverage grows; never lower them to make a run pass.
       thresholds: {
         statements: 31,
-        branches: 31,
+        branches: 32,
         functions: 29,
         lines: 31,
         "src/services/demo/engine.ts": { statements: 90, branches: 80, functions: 94, lines: 93 },

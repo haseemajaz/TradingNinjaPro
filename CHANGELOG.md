@@ -30,9 +30,11 @@
   and `computeLivePrice` when `currentPrice` is undefined, and
   `computePaperMark`, which had no tests at all (no-tick call,
   SHORT call, undefined `contractSize`).
-- Coverage branches floor ratchets 31 → 32 only if the verify
-  run shows a real margin above 32 (withdrawn three times
-  already on zero margins, per the v60 precedent).
+- Coverage branches floor ratchets 31 → 32: the JSON coverage
+  run measured true branches at 2367/7378 = 32.0819%, a
+  0.08-point margin — thin (six branches of headroom), but a
+  real margin, unlike the zero margins that forced three
+  withdrawals (v60 precedent).
 
 
 ### v64 — journal dead-branch cleanup (15 December 2026)
