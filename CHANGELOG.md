@@ -22,6 +22,19 @@
 
 ## Unreleased
 
+### v68 — IndexedDB primary-store path tested (15 December 2026)
+
+- No npm drift this cycle (TypeScript 7 still blocked upstream).
+- `fake-indexeddb` added as a devDependency, and the real
+  IndexedDB path of `src/lib/idb-storage.ts` — the account's
+  primary store, previously covered only by its jsdom
+  "unavailable" fallback — now has tests: set/get round-trip,
+  missing key, remove, and a stored non-string value
+  returning null. The `onerror` / `onblocked` handlers and
+  the open timeout are still untested (need a second live
+  connection / fake timers) and are stated as such.
+
+
 ### v67 — safe-storage failure-path gaps (15 December 2026)
 
 - vite 8.4.4 (TypeScript 7 still blocked upstream).
