@@ -22,6 +22,19 @@
 
 ## Unreleased
 
+### v72 — Eleven small pure branches pinned (17 December 2026)
+
+- No npm drift this cycle; TypeScript 7 still blocked upstream.
+- Eleven reachable branches in mostly-covered pure files, each
+  verified at its exact line first: the short-target error message,
+  the missing-commission fallback, the flat single-point backtest
+  path, the complete alert-trigger sides, the duplicate strategy /
+  review / alert guards, the adapter restore no-op, and the split
+  report's missing start index. Three candidates were deliberately
+  not chased (the backtest-span null side, the journal "—" sides
+  and the download type default are unreachable or DOM-only).
+
+
 ### v71 — Dead date helper removed, assertion guards tested (17 December 2026)
 
 - @radix-ui/react-tooltip 1.5.0 (only drift; TypeScript 7 still
