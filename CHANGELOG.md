@@ -22,6 +22,22 @@
 
 ## Unreleased
 
+### v71 — Dead date helper removed, assertion guards tested (17 December 2026)
+
+- @radix-ui/react-tooltip 1.5.0 (only drift; TypeScript 7 still
+  blocked upstream).
+- `formatDateFull` removed — a whole-tree search found exactly
+  one occurrence, its own definition; no importer, test, e2e or
+  doc referenced it. Its sibling `formatDate` (used by four
+  components) is now tested, along with the two untested pure
+  guards `ensureDefined` / `ensureNotNull` from the chart-plugin
+  assertion helpers. The convergence note from v70 otherwise
+  stands: the remaining large uncovered areas are whole UI
+  components, session wiring and chart-plugin canvas code that
+  would need a render/chart harness — a new programme, not a
+  bundle.
+
+
 ### v70 — Backup preflight guards completed (16 December 2026)
 
 - postcss-prefix-selector 2.3.0 (only drift; TypeScript 7 still
