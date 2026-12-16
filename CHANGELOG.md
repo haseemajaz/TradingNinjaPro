@@ -22,6 +22,23 @@
 
 ## Unreleased
 
+### v70 — Backup preflight guards completed (16 December 2026)
+
+- postcss-prefix-selector 2.3.0 (only drift; TypeScript 7 still
+  blocked upstream).
+- The three remaining branches of `preflightBackup` — the guard
+  that bounds untrusted backup trees before Zod traverses them —
+  are now tested: text over 20,000 chars, the same object
+  referenced twice, a self-referential cycle, and a tree over
+  500,000 nodes (built without tripping any other guard), plus a
+  small-object pass-through. The pure-logic surface is now nearly
+  exhausted: the only uncovered pure branches left are the
+  unreachable guards recorded in v66–v69, and the remaining large
+  uncovered areas are whole UI components and session wiring that
+  would need a component-render test harness — a new programme,
+  not a bundle.
+
+
 ### v69 — IndexedDB failure paths tested (16 December 2026)
 
 - lucide-react 1.93.0 (only drift; TypeScript 7 still blocked
