@@ -22,6 +22,24 @@
 
 ## Unreleased
 
+### v69 — IndexedDB failure paths tested (16 December 2026)
+
+- lucide-react 1.93.0 (only drift; TypeScript 7 still blocked
+  upstream).
+- The three reachable failure paths of `src/lib/idb-storage.ts`
+  that v68 left are now tested: the open error (a database at a
+  higher version than the module's fixed version 1, with the
+  retry-after-failure reset), the 2,000 ms open timeout (with a
+  late success ignored by the settled guard), and the
+  version-change close (a higher-version open only succeeds
+  because the module's connection closed). Still untested and
+  stated as such: `onblocked` and the `onupgradeneeded`
+  store-exists side (both unreachable through the module's fixed
+  version-1 open) and the `runRead`/`runWrite` request-error and
+  transaction-abort handlers (no honest trigger without
+  corrupting the database).
+
+
 ### v68 — IndexedDB primary-store path tested (15 December 2026)
 
 - No npm drift this cycle (TypeScript 7 still blocked upstream).
