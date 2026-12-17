@@ -22,6 +22,22 @@
 
 ## Unreleased
 
+### v73 — Backtest entry signals finally exercised (18 December 2026)
+
+- @tanstack/react-query 5.108.8, lucide-react 1.94.0 (only drift;
+  TypeScript 7 still blocked upstream).
+- Every backtest test until now used only ["close-above-sma20"],
+  so ema-cross-up, ema-cross-down and close-below-sma20 were
+  never evaluated through runBacktest. Tests now pin the cross
+  signals (flat bars then a jump — a step at bar 19 does not
+  trigger a cross, probed first), the close-below signal, and the
+  validation throws. Also pins a valid trade review and the
+  completed-RSI length guard, and corrects the v72 duplicate-
+  reviews fixture (checked [1] against one rule failed the
+  element check itself; now checked [0], pinning the duplicate
+  guard alone).
+
+
 ### v72 — Eleven small pure branches pinned (17 December 2026)
 
 - No npm drift this cycle; TypeScript 7 still blocked upstream.

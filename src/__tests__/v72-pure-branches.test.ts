@@ -114,7 +114,7 @@ describe("v72 workspace duplicate guards", () => {
   it("rejects duplicate review closedIds", () => {
     const review = {
       closedId: "1", planId: "2", planName: "test", rules: ["r"],
-      checked: [1], notes: "", updatedAt: "2025-01-01T00:00:00.000Z",
+      checked: [0], notes: "", updatedAt: "2025-01-01T00:00:00.000Z",
     };
     const parsed = WorkspaceSchema.safeParse({
       ...defaultWorkspace(),
