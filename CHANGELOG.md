@@ -22,6 +22,13 @@
 
 ## Unreleased
 
+### v76 — The nearly-covered files finished
+
+- Data facade remainder: `replayStart` defaults to speed 1, the `magnetMode` preference validation, and the not-ready-inside-the-lock throws in both chart-preference and template restores, plus the unreadable-prefs refusal.
+- Backtest panels: the ledger's singular bar/close wording and its Unavailable span, the order comparison's tiny-value money and its too-small-sample error, the price-alert guards and fired state, the split's tiny early gain and live-mode wording, the sensitivity panel's tiny net P&L, null win rate and unchanged-assumptions note.
+- Dependency refresh: @tanstack/react-query 5.108.8 → 5.108.9. TypeScript 7.1.2 still blocked upstream.
+
+
 ### v75 — Data facade and backup parsers tested
 
 - Data facade (`services/api.ts`): storage-absent fallbacks and refusals, corrupt stored drawings, metrics fallbacks and the no-account error, closed-positions page default, zero-quote fallback, journal update spreads.
