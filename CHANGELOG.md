@@ -22,6 +22,13 @@
 
 ## Unreleased
 
+### v75 — Data facade and backup parsers tested
+
+- Data facade (`services/api.ts`): storage-absent fallbacks and refusals, corrupt stored drawings, metrics fallbacks and the no-account error, closed-positions page default, zero-quote fallback, journal update spreads.
+- Backup parsers (`ninja-chart-preferences-backup.ts`, `ninja-drawing-backup.ts`, `ninja-template-backup.ts`): empty-storage exports, oversized and unreadable stored data, autosave refusal, live-mode lock name, session no longer ready.
+- No dependency drift (TypeScript 7.1.2 still blocked upstream).
+
+
 ### v73 — Backtest entry signals finally exercised (18 December 2026)
 
 - @tanstack/react-query 5.108.8, lucide-react 1.94.0 (only drift;
