@@ -79,8 +79,9 @@ export function startDemoFeed(): void {
   // The 1m series are loaded on demand, so wait for them before ticking.
   void primeTickPrices(DEMO_SYMBOLS.map((s) => s.name))
     .then(() => {
+      if (!starting) return; // stopped while the series were still loading
       starting = false;
-      if (timer) return; // stopped again while loading
+      if (timer) return; // restarted while loading; the newer start owns the timer
       cursors = buildCursors();
       // Seed an initial price for every symbol so panels render immediately.
       for (const c of cursors) emitTick(c);

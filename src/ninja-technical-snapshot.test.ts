@@ -40,6 +40,12 @@ describe("technical snapshot", () => {
     cases.push(candles().slice(-20));
     for (const input of cases) expect(() => technicalSnapshot(input, "1h", now)).toThrow();
   });
+  it("rejects histories over 1,000 bars, a non-array history and a non-finite now", () => {
+    const over = Array.from({ length: 1001 }, (_, i) => ({ time: now / 1000 - (1000 - i) * 3600, open: 100, high: 101, low: 99, close: 100, volume: 4 }));
+    expect(() => technicalSnapshot(over, "1h", now)).toThrow("Invalid candle history.");
+    expect(() => technicalSnapshot(null as unknown as CandleData[], "1h", now)).toThrow("Invalid candle history.");
+    expect(() => technicalSnapshot(candles(), "1h", NaN)).toThrow("Invalid candle history.");
+  });
 });
 
 describe("completed-bar price context", () => {
